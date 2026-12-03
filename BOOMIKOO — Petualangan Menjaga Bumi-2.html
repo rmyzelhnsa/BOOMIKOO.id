@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BOOMIKOO — Petualangan Menjaga Bumi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Dunia petualangan tropis: peta Nusantara di tengah, panel kayu-kertas di atas laut */
+  --forest:#1f8a5b; --leaf:#7cc94f; --turq:#16b3a6; --sky:#7fd0ff; --sun:#ffc93c; --coral:#ff7b5c;
+  --ink:#143047; --ink-soft:#3d5a70; --paper:#fffaf0; --paper-2:#fff3d9; --sea:#2a9fd6; --deep:#0d5a86;
+  --good:#22a45d; --bad:#e2563b;
+  --display:"Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  --body:"Nunito", "Segoe UI", system-ui, sans-serif;
+  --r:20px; --shadow:0 6px 0 rgba(20,48,71,.18), 0 14px 30px rgba(20,48,71,.18);
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--body);color:var(--ink);background:linear-gradient(180deg,#8fdcff 0%,#c9f0ff 40%,#bdeee2 100%);background-attachment:fixed;overflow-x:hidden;font-size:16px;line-height:1.5}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+h1,h2,h3,h4{font-family:var(--display);line-height:1.1;margin:0;text-wrap:balance}
+p{margin:0}
+a{color:var(--deep)}
+
+/* ---------- buttons ---------- */
+.btn{border:0;border-radius:999px;padding:12px 22px;font-weight:900;font-size:1rem;letter-spacing:.02em;display:inline-flex;align-items:center;gap:8px;justify-content:center;transition:transform .15s ease, box-shadow .15s ease, filter .15s;box-shadow:0 5px 0 rgba(0,0,0,.2);text-decoration:none}
+.btn:hover{transform:translateY(-2px) scale(1.03);filter:brightness(1.05)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.btn-go{background:var(--sun);color:#5a3a00}
+.btn-green{background:var(--forest);color:#fff}
+.btn-turq{background:var(--turq);color:#fff}
+.btn-coral{background:var(--coral);color:#fff}
+.btn-ghost{background:#fff;color:var(--ink)}
+.btn-big{font-size:1.2rem;padding:16px 30px}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+/* ---------- screens ---------- */
+.screen{display:none;min-height:100vh}
+.screen.active{display:block;animation:screenIn .45s ease}
+@keyframes screenIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* ---------- HOME ---------- */
+#scr-home{position:relative;overflow:hidden;padding:24px 16px 120px}
+.home-wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1.05fr 1fr;gap:28px;align-items:center;position:relative;z-index:2}
+.logo{font-family:var(--display);font-weight:800;font-size:clamp(3.2rem,9vw,6.4rem);letter-spacing:.02em;line-height:.9;color:#fff;
+  -webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:0 6px 0 var(--ink),0 12px 24px rgba(0,0,0,.2)}
+.logo span{display:inline-block;animation:bob 3s ease-in-out infinite}
+.logo span:nth-child(2n){animation-delay:.25s;color:var(--sun)}
+.logo span:nth-child(3n){animation-delay:.5s;color:#b8f27c}
+.sub-logo{font-family:var(--display);font-weight:700;font-size:1.25rem;color:var(--deep);margin-top:6px}
+.tagline{font-family:var(--display);font-size:clamp(1.4rem,3vw,2rem);font-weight:800;color:var(--forest);margin:18px 0 12px;line-height:1.15}
+.narasi{background:var(--paper);border:3px solid var(--ink);border-radius:var(--r);padding:16px 18px;box-shadow:var(--shadow);max-width:560px;font-size:1.05rem;position:relative}
+.home-btns{display:flex;gap:14px;flex-wrap:wrap;margin-top:22px}
+.home-art{position:relative}
+.home-map{background:linear-gradient(180deg,#5ccaf2,#2a9fd6);border:4px solid var(--ink);border-radius:28px;box-shadow:var(--shadow);overflow:hidden;padding:6px}
+.home-mascot{position:absolute;right:-6px;bottom:-40px;width:150px;filter:drop-shadow(0 8px 0 rgba(0,0,0,.15))}
+.floaty{position:absolute;font-size:2.2rem;animation:float 4s ease-in-out infinite;filter:drop-shadow(0 4px 0 rgba(0,0,0,.15))}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-12px) rotate(4deg)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.cloud{position:absolute;background:#fff;border-radius:999px;opacity:.9;animation:drift linear infinite;z-index:1}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud::before{width:55%;height:160%;left:15%;top:-70%}
+.cloud::after{width:40%;height:130%;left:50%;top:-45%}
+@keyframes drift{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
+.leafall{position:absolute;top:-40px;font-size:1.6rem;animation:fall linear infinite;z-index:1;opacity:.85}
+@keyframes fall{0%{transform:translateY(-40px) rotate(0)}100%{transform:translateY(110vh) rotate(540deg)}}
+.waves{position:absolute;left:0;right:0;bottom:0;height:110px;z-index:1}
+.waves svg{position:absolute;bottom:0;width:200%;height:100%;animation:wave 12s linear infinite}
+.waves svg.w2{animation-duration:18s;opacity:.6;bottom:12px}
+@keyframes wave{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.mascot .m-all{animation:bob 2.6s ease-in-out infinite;transform-origin:60px 120px}
+.mascot .m-leaf{animation:sway 2.2s ease-in-out infinite;transform-origin:60px 34px}
+.mascot .m-eye{animation:blink 4.5s infinite;transform-origin:center;transform-box:fill-box}
+@keyframes sway{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+
+/* ---------- HUD ---------- */
+.hud{position:sticky;top:0;z-index:40;background:rgba(255,250,240,.94);backdrop-filter:blur(6px);border-bottom:3px solid var(--ink);display:none}
+body.in-game .hud{display:block}
+.hud-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:8px 16px;flex-wrap:wrap}
+.hud-logo{font-family:var(--display);font-weight:800;font-size:1.5rem;color:var(--forest);background:none;border:0;padding:0;display:flex;align-items:center;gap:6px}
+.hud-logo svg{width:36px;height:36px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:2.5px solid var(--ink);border-radius:999px;padding:4px 12px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip.pts{background:#e9ffd8}
+.prog{display:flex;align-items:center;gap:8px;font-weight:800;font-size:.9rem}
+.prog-bar{width:120px;height:14px;border:2.5px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden}
+.prog-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--turq),var(--leaf));transition:width .6s ease}
+.hud-nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.nav-b{border:2.5px solid var(--ink);background:#fff;border-radius:14px;padding:6px 10px;font-weight:800;font-size:.9rem;color:var(--ink);transition:transform .15s}
+.nav-b:hover{transform:translateY(-2px)}
+.nav-b.on{background:var(--sun)}
+.pop{animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+
+/* ---------- MAP ---------- */
+.page{max-width:1240px;margin:0 auto;padding:18px 16px 60px}
+.map-head{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+.map-head h2{font-size:clamp(1.6rem,3.4vw,2.4rem);color:var(--deep)}
+.map-head p{color:var(--ink-soft);font-weight:700;max-width:60ch}
+.map-frame{background:linear-gradient(180deg,#5ccaf2,#2a9fd6);border:4px solid var(--ink);border-radius:28px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.map-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.map-scroll svg{display:block;width:100%;min-width:780px;height:auto}
+.region{cursor:pointer;transition:filter .2s, transform .25s;transform-box:fill-box;transform-origin:center}
+.region .land{stroke:#fff;stroke-width:2.5;stroke-linejoin:round;transition:fill .3s}
+.region:hover,.region:focus-visible{filter:brightness(1.12) drop-shadow(0 0 6px #fff);outline:none}
+.region:hover .land{stroke:var(--sun);stroke-width:4}
+.rlabel{cursor:pointer}
+.rlabel rect{transition:transform .2s}
+.route{fill:none;stroke:#fff;stroke-width:4;stroke-dasharray:2 12;stroke-linecap:round;animation:dash 1.4s linear infinite;opacity:.95}
+@keyframes dash{to{stroke-dashoffset:-28}}
+.ship{transition:transform 1.4s cubic-bezier(.5,0,.3,1)}
+.ship-in{animation:rock 2s ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}
+@keyframes rock{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.mapicon{animation:bob 3s ease-in-out infinite;pointer-events:none}
+.mapicon:nth-of-type(2n){animation-delay:.6s}
+.flag{animation:bob 2s ease-in-out infinite}
+.wavelet{fill:none;stroke:rgba(255,255,255,.45);stroke-width:2;stroke-linecap:round}
+.chips-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.rchip{border:2.5px solid var(--ink);border-radius:999px;padding:6px 12px;font-weight:800;background:#fff;display:inline-flex;gap:6px;align-items:center;color:var(--ink)}
+.rchip i{width:12px;height:12px;border-radius:50%;display:inline-block;border:2px solid var(--ink)}
+.rchip.done{background:#e9ffd8}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-weight:700;color:var(--ink-soft);font-size:.92rem}
+.map-tip{margin-top:12px;background:var(--paper);border:3px solid var(--ink);border-radius:16px;padding:8px 12px;display:flex;align-items:center;gap:8px;font-weight:800;max-width:min(460px,80%);box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.map-tip svg{width:46px;flex:none}
+
+/* ---------- MODAL ---------- */
+.modal-bg{position:fixed;inset:0;background:rgba(10,30,50,.55);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-bg.open{display:flex;animation:fade .25s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{background:var(--paper);border:4px solid var(--ink);border-radius:26px;box-shadow:var(--shadow);max-width:640px;width:100%;max-height:90vh;overflow:auto;position:relative;animation:zoom .35s cubic-bezier(.3,1.5,.5,1)}
+@keyframes zoom{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
+.modal-x{position:absolute;right:12px;top:12px;width:40px;height:40px;border-radius:50%;border:3px solid var(--ink);background:#fff;font-size:1.2rem;font-weight:900;z-index:2}
+.m-head{padding:22px 24px 16px;border-bottom:3px dashed rgba(20,48,71,.25)}
+.m-body{padding:18px 24px 24px;display:grid;gap:14px}
+.m-head h3{font-size:1.8rem}
+.m-icons{display:flex;gap:10px;margin:12px 0 0}
+.m-icons .ic{width:56px;height:56px;background:#fff;border:3px solid var(--ink);border-radius:16px;display:grid;place-items:center;font-size:2rem}
+.status-pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 12px;font-weight:900;font-size:.85rem;border:2px solid var(--ink)}
+.st-new{background:#fff}.st-seen{background:#fff2b8}.st-done{background:#c9f5b0}
+.src-list{display:grid;gap:8px;padding:0;margin:0;list-style:none}
+.src-list li{background:#fff;border:2px solid #d6e3ec;border-radius:12px;padding:8px 12px;font-size:.95rem}
+.src-list a{font-weight:800}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.vs > div{border-radius:16px;padding:12px 14px;border:2.5px solid var(--ink)}
+.vs .clim{background:#ffe6d9}.vs .oth{background:#e4f1ff}
+.vs h4{font-size:1.05rem;margin-bottom:6px}
+.vs ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:.95rem}
+
+/* ---------- EXPLORE ---------- */
+.ex-head{border:4px solid var(--ink);border-radius:26px;padding:18px 20px;color:#fff;box-shadow:var(--shadow);position:relative;overflow:hidden;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.ex-head h2{font-size:clamp(2rem,4.5vw,3rem);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;text-shadow:0 4px 0 var(--ink)}
+.ex-head .lm{font-weight:900;background:rgba(255,255,255,.9);color:var(--ink);border-radius:999px;padding:3px 12px;display:inline-block;margin-top:6px;border:2px solid var(--ink)}
+.ex-head .ex-btns{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}
+.step-b{border:3px solid var(--ink);background:#fff;border-radius:16px;padding:8px 10px;font-weight:900;display:flex;gap:8px;align-items:center;color:var(--ink);text-align:left;font-size:.95rem}
+.step-b .n{width:30px;height:30px;border-radius:50%;background:var(--paper-2);border:2.5px solid var(--ink);display:grid;place-items:center;flex:none;font-family:var(--display)}
+.step-b.on{background:var(--sun)}
+.step-b.ok .n{background:var(--good);color:#fff}
+.step-b small{display:block;font-weight:700;color:var(--ink-soft);font-size:.75rem}
+.panel{background:var(--paper);border:4px solid var(--ink);border-radius:26px;box-shadow:var(--shadow);padding:20px}
+.two{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:start}
+.scene-box{border:4px solid var(--ink);border-radius:20px;overflow:hidden;background:#fff;position:relative}
+.scene-box svg{display:block;width:100%;height:auto}
+.scene-cap{position:absolute;left:10px;top:10px;background:rgba(255,255,255,.92);border:2px solid var(--ink);border-radius:999px;padding:2px 10px;font-weight:900;font-size:.85rem}
+.speech{display:flex;gap:12px;align-items:flex-start}
+.speech .mascot{width:76px;flex:none}
+.bubble{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:12px 14px;position:relative;font-weight:700}
+.bubble::before{content:"";position:absolute;left:-12px;top:20px;border:9px solid transparent;border-right-color:var(--ink)}
+.story{display:grid;gap:10px;margin-top:12px;max-width:62ch}
+.species{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+.sp{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:12px;display:grid;gap:6px;align-content:start;transition:transform .2s}
+.sp:hover{transform:translateY(-4px) rotate(-1deg)}
+.sp .ic{width:64px;height:64px;border-radius:16px;background:var(--paper-2);border:2.5px solid var(--ink);display:grid;place-items:center;font-size:2.3rem}
+.sp .ic svg{width:52px;height:52px}
+.sp h4{font-size:1.15rem}
+.sp em{color:var(--ink-soft);font-size:.85rem}
+.sp p{font-size:.92rem}
+.iucn{font-size:.75rem;font-weight:900;border-radius:999px;padding:2px 9px;border:2px solid var(--ink);justify-self:start}
+.iucn.CR{background:#ff8f8f}.iucn.EN{background:#ffb877}.iucn.VU{background:#ffe27a}.iucn.NT{background:#d5f2a3}.iucn.ECO{background:#bfe8ff}.iucn.TH{background:#ffb877}
+.next-row{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;flex-wrap:wrap}
+.ba{position:relative;border:4px solid var(--ink);border-radius:20px;overflow:hidden;user-select:none;background:#fff}
+.ba svg{display:block;width:100%;height:auto}
+.ba .after{position:absolute;inset:0;clip-path:inset(0 0 0 50%)}
+.ba .handle{position:absolute;top:0;bottom:0;left:50%;width:4px;background:var(--ink);pointer-events:none}
+.ba .handle::after{content:"⇆";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;background:var(--sun);border:3px solid var(--ink);display:grid;place-items:center;font-weight:900}
+.ba-tags{display:flex;justify-content:space-between;font-weight:900;margin-top:8px;gap:8px;font-size:.9rem}
+.ba-tags span{background:#fff;border:2px solid var(--ink);border-radius:999px;padding:2px 10px}
+#baR{width:100%;margin-top:8px;accent-color:var(--coral)}
+.impacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:10px}
+.imp{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:12px;display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start}
+.imp .ic{width:58px;height:58px;border-radius:14px;background:var(--paper-2);border:2.5px solid var(--ink);display:grid;place-items:center;font-size:2rem}
+.imp .ic svg{width:46px;height:46px}
+.imp h5{font-family:var(--display);font-size:1.15rem;margin:0}
+.imp p{font-size:.93rem;margin-top:6px}
+.lv{display:inline-block;font-size:.75rem;font-weight:900;border-radius:999px;padding:2px 9px;border:2px solid var(--ink);margin-top:4px}
+.lv-besar{background:#ffb08f}.lv-tambah{background:#ffe27a}.lv-riset{background:#d6e6ff}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:14px}
+.fact{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:10px 12px;font-size:.95rem;position:relative}
+.fact b.tag{display:block;font-family:var(--display);color:var(--coral);font-size:1rem}
+.fact small{display:block;margin-top:4px;color:var(--ink-soft);font-weight:800}
+
+/* ---------- GAMES ---------- */
+.g-head{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.g-title{font-family:var(--display);font-size:1.9rem;font-weight:800;color:var(--coral);-webkit-text-stroke:1.5px var(--ink);paint-order:stroke fill}
+.g-instr{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:10px 14px;font-weight:700;margin-bottom:12px}
+.g-phase{font-weight:900;color:var(--deep);margin-bottom:10px}
+.g-fb{min-height:48px;margin-top:12px;border-radius:14px;padding:10px 14px;font-weight:800;display:none}
+.g-fb.show{display:block;animation:pop .35s}
+.g-fb.ok{background:#d9f7c7;border:2.5px solid var(--good)}
+.g-fb.no{background:#ffe1d8;border:2.5px solid var(--bad)}
+.g-area{position:relative}
+.reef-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;background:linear-gradient(180deg,#43c3ec,#0f6fa8);border:4px solid var(--ink);border-radius:20px;padding:12px}
+.slot{background:rgba(255,255,255,.92);border:3px dashed var(--ink);border-radius:16px;padding:10px;display:grid;gap:6px;justify-items:center;text-align:center;font-weight:700;font-size:.9rem;transition:transform .2s, background .2s;cursor:pointer}
+.slot .slot-drop{width:64px;height:64px;border-radius:50%;border:3px dashed var(--deep);display:grid;place-items:center;font-size:2.2rem;font-weight:900;color:var(--deep);background:#eaf8ff}
+.slot.over,.has-sel .slot:not(.filled):hover{background:#fff7c2;transform:scale(1.04)}
+.slot.filled{border-style:solid;background:#e3ffd6;cursor:default}
+.slot.filled .slot-drop{border-style:solid;border-color:var(--good);background:#fff}
+.tray{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;justify-content:center}
+.piece{border:3px solid var(--ink);background:#fff;border-radius:16px;padding:8px 14px;font-weight:900;display:flex;align-items:center;gap:8px;font-size:1rem;box-shadow:0 4px 0 rgba(0,0,0,.18);touch-action:none;user-select:none;color:var(--ink)}
+.piece .pi{font-size:1.8rem}
+.piece.selected{background:var(--sun);transform:translateY(-4px)}
+.piece.used{visibility:hidden}
+.piece.dragging{opacity:.35}
+.ghost{position:fixed;z-index:200;pointer-events:none;margin:0}
+.shake{animation:shake .45s}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.quiz{display:grid;gap:10px}
+.q-count{font-weight:900;color:var(--deep)}
+.q-text{font-size:1.4rem}
+.q-opts{display:grid;gap:8px}
+.q-opt{border:3px solid var(--ink);background:#fff;border-radius:14px;padding:12px 14px;text-align:left;font-weight:800;font-size:1rem;color:var(--ink);transition:transform .15s, background .15s}
+.q-opt:hover:not(:disabled){transform:translateX(4px);background:#fff7d6}
+.q-opt.right{background:#c9f5b0;border-color:var(--good)}
+.q-opt.wrong{background:#ffd3c7;border-color:var(--bad);opacity:.8}
+.q-fb{display:none;border-radius:14px;padding:12px 14px;font-weight:700}
+.q-fb.ok,.q-fb.no{display:grid;gap:10px;animation:pop .35s}
+.q-fb.ok{background:#d9f7c7;border:2.5px solid var(--good)}
+.q-fb.no{background:#ffe1d8;border:2.5px solid var(--bad)}
+.coast{display:grid;grid-template-columns:repeat(4,1fr);border:4px solid var(--ink);border-radius:20px;overflow:hidden}
+.coast .zone-h{padding:8px;font-weight:900;text-align:center;font-size:.85rem;border-bottom:2px solid rgba(0,0,0,.15)}
+.coast .z0{background:#2f8fc9;color:#fff}.coast .z1,.coast .z2{background:#7aa88c;color:#fff}.coast .z3{background:#f2d58f}
+.spot{height:84px;border:0;border-top:2px dashed rgba(255,255,255,.4);font-size:2.2rem;display:grid;place-items:center;transition:transform .2s;background:transparent}
+.spot:hover:not(:disabled){transform:scale(1.12)}
+.spot.c0{background:linear-gradient(180deg,#2f8fc9,#1f74ab)}
+.spot.c1,.spot.c2{background:linear-gradient(180deg,#6f9a7e,#5c826a)}
+.spot.c3{background:linear-gradient(180deg,#f2d58f,#e8c574)}
+.spot .hole{width:34px;height:34px;border-radius:50%;border:3px dashed rgba(255,255,255,.9)}
+.spot.c3 .hole{border-color:rgba(120,80,20,.6)}
+.grow{animation:grow .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes grow{from{transform:scale(0)}to{transform:scale(1)}}
+.counter{font-family:var(--display);font-size:1.3rem;font-weight:800;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:4px 12px;display:inline-block}
+.memory{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.card{perspective:800px;height:118px;border:0;background:none;padding:0}
+.card .in{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.card.flip .in,.card.match .in{transform:rotateY(180deg)}
+.card .face{position:absolute;inset:0;border:3px solid var(--ink);border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center;padding:8px;text-align:center;font-weight:800;font-size:.9rem;color:var(--ink)}
+.card .back{background:repeating-linear-gradient(45deg,#2ea86b 0 12px,#38b977 12px 24px);color:#fff;font-size:2rem}
+.card .front{background:#fff;transform:rotateY(180deg)}
+.card .front .big{font-size:2.4rem;line-height:1}
+.card .front svg{width:48px;height:48px}
+.card.match .front{background:#d9f7c7;border-color:var(--good)}
+.sorter{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center}
+.bin{border:4px dashed var(--ink);border-radius:22px;min-height:150px;display:grid;place-items:center;text-align:center;font-family:var(--display);font-weight:800;font-size:1.3rem;padding:12px;transition:transform .2s, background .2s;color:var(--ink)}
+.bin.hemat{background:#dff4ff}.bin.boros{background:#ffe6dc}
+.bin .bi{font-size:2.6rem}
+.bin.over,.has-sel .bin:hover{transform:scale(1.05);background:#fff7c2}
+.sortcard{max-width:260px;width:100%;min-height:120px;font-size:1.05rem;text-align:center;flex-direction:column;justify-content:center;padding:14px}
+.tank{display:flex;gap:12px;align-items:center;margin-top:14px}
+.tank-bar{flex:1;height:26px;border:3px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden}
+.tank-bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,#39b4ea 0 16px,#5cc8f2 16px 32px);transition:width .5s}
+.beach{position:relative;height:340px;border:4px solid var(--ink);border-radius:20px;overflow:hidden;background:linear-gradient(180deg,#7fd0ff 0 18%,#2ea6dd 18% 40%,#f5e0a8 40% 100%)}
+.beach .foam{position:absolute;left:0;right:0;top:38%;height:16px;background:radial-gradient(circle at 10px 0,#fff 8px,transparent 9px) 0 0/22px 16px repeat-x;animation:wave 6s linear infinite;width:200%}
+.bitem{position:absolute;transform:translate(-50%,-50%);border:0;background:none;font-size:2.2rem;line-height:1;padding:6px;border-radius:50%;transition:transform .15s}
+.bitem:hover{transform:translate(-50%,-50%) scale(1.2)}
+.bitem.gone{animation:collect .6s forwards;pointer-events:none}
+@keyframes collect{to{transform:translate(-50%,-160%) scale(.2);opacity:0}}
+.bag{position:absolute;right:12px;top:10px;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:4px 10px;font-weight:900}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,92px));gap:4px;justify-content:center;position:relative;padding:0 44px;width:max-content;max-width:100%;margin:0 auto}
+.tile{aspect-ratio:1;border:2.5px solid var(--ink);border-radius:10px;padding:0;overflow:hidden;background:#b9dc8a}
+.tile svg{width:100%;height:100%;display:block}
+.tile.fixed{cursor:not-allowed;background:#e8d9a8}
+.tile.spin svg{animation:spin .25s ease}
+@keyframes spin{from{transform:rotate(-90deg)}to{transform:none}}
+.tile.lit{background:#9be07a;box-shadow:inset 0 0 0 3px #fff}
+.tend{position:absolute;font-size:2rem;transform:translateY(-50%)}
+.burn{position:relative;height:300px;border:4px solid var(--ink);border-radius:20px;overflow:hidden;background:linear-gradient(180deg,#cfe9d0 0 30%,#7da35f 30% 100%)}
+.burn .bspot{position:absolute;transform:translate(-50%,-50%);width:74px;height:74px;border-radius:50%;border:3px dashed #3a2a1a;background:#5b4532;font-size:2.4rem;display:grid;place-items:center;transition:transform .2s}
+.burn .bspot:hover:not(:disabled){transform:translate(-50%,-50%) scale(1.1)}
+.burn .bspot.planted{background:#8fd16a;border-style:solid;border-color:var(--forest)}
+
+/* ---------- RESTORE ---------- */
+.restore-stage{position:relative;border:4px solid var(--ink);border-radius:20px;overflow:hidden}
+.restore-stage svg{display:block;width:100%;height:auto}
+.restore-stage .healthy{position:absolute;inset:0;opacity:0;transition:opacity 2.2s ease, transform 2.2s ease;transform:scale(1.04)}
+.restore-stage.healed .healthy{opacity:1;transform:none}
+.reward{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;margin-top:16px}
+.badge-big{width:130px;height:130px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7c2,var(--sun));border:5px solid var(--ink);display:grid;place-items:center;font-size:3.6rem;box-shadow:0 6px 0 rgba(0,0,0,.2);animation:badgeIn .9s cubic-bezier(.3,1.6,.5,1)}
+@keyframes badgeIn{from{transform:scale(0) rotate(-180deg)}to{transform:none}}
+.note{background:#e4f1ff;border:2.5px solid var(--deep);border-radius:14px;padding:10px 12px;font-weight:700;font-size:.95rem}
+
+/* ---------- COLLECTION ---------- */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.tab{border:3px solid var(--ink);background:#fff;border-radius:14px;padding:8px 14px;font-weight:900;color:var(--ink)}
+.tab.on{background:var(--sun)}
+.grid-b{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.bcard{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:14px;text-align:center;display:grid;gap:6px;justify-items:center}
+.bcard .bi{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;font-size:2.4rem;border:3px solid var(--ink);background:radial-gradient(circle at 35% 30%,#fff7c2,var(--sun))}
+.bcard.lock{background:#eef2f4;color:#7b8d99}
+.bcard.lock .bi{background:#d7dee3;filter:grayscale(1);opacity:.6}
+.bcard h4{font-size:1.1rem}
+.bcard p{font-size:.85rem;font-weight:700}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.sp.lock{background:#eef2f4;color:#7b8d99}
+.sp.lock .ic{filter:grayscale(1) brightness(.4);opacity:.5}
+
+/* ---------- AKSI ---------- */
+.aksi-top{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.ring{width:130px;height:130px}
+.aksi-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:16px}
+.aksi{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:14px;display:grid;gap:8px;transition:background .3s,transform .2s;text-align:left;color:var(--ink);font-size:1rem}
+.aksi:hover{transform:translateY(-3px)}
+.aksi.on{background:#dcf8c9}
+.aksi .ah{display:flex;gap:10px;align-items:center}
+.aksi .ai{font-size:2rem;width:52px;height:52px;border-radius:14px;border:2.5px solid var(--ink);display:grid;place-items:center;background:var(--paper-2);flex:none}
+.aksi h4{font-size:1.2rem;flex:1}
+.check{width:34px;height:34px;border-radius:10px;border:3px solid var(--ink);display:grid;place-items:center;font-weight:900;background:#fff;flex:none}
+.aksi.on .check{background:var(--good);color:#fff}
+.aksi.kol .ai{background:#d7f5f1}
+.aksi.kol.on{background:#d3f4ef}
+.atag{display:inline-block;font-size:.75rem;font-weight:900;border:2px solid var(--ink);border-radius:999px;padding:1px 9px;background:#fff7c2;justify-self:start}
+.why-box{display:flex;gap:14px;align-items:center;background:#e4f1ff;border:3px solid var(--deep);border-radius:18px;padding:12px 16px;margin-top:12px;font-weight:700}
+.aksi-sec{margin-top:22px}
+.kolsec{border-top:3px dashed rgba(20,48,71,.25);padding-top:18px}
+.sec-t{font-size:1.7rem;color:var(--deep)}
+.aksi ul{margin:0;padding-left:20px;font-size:.92rem;font-weight:700;display:grid;gap:3px}
+.aksi .why{font-size:.85rem;color:var(--ink-soft);font-weight:700}
+
+/* ---------- FINAL ---------- */
+.final-hero{text-align:center;display:grid;gap:12px;justify-items:center}
+.final-hero h2{font-size:clamp(2.2rem,6vw,4rem);color:#fff;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:0 5px 0 var(--ink)}
+.parade{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;font-size:2.4rem}
+.parade span{animation:bob 2s ease-in-out infinite;display:inline-block}
+.parade svg{width:44px;height:44px}
+.stats{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.stat{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:10px 18px;text-align:center}
+.stat b{display:block;font-family:var(--display);font-size:2rem;font-variant-numeric:tabular-nums;color:var(--forest)}
+
+/* ---------- FX ---------- */
+#fx{position:fixed;inset:0;pointer-events:none;z-index:300;overflow:hidden}
+.spark{position:absolute;font-size:1.4rem;animation:spark 1s ease-out forwards}
+@keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(.3) rotate(180deg);opacity:0}}
+.floatpts{position:absolute;font-family:var(--display);font-weight:800;font-size:1.8rem;color:var(--forest);-webkit-text-stroke:1.5px #fff;paint-order:stroke fill;animation:up 1.4s ease-out forwards}
+@keyframes up{to{transform:translateY(-90px);opacity:0}}
+#toasts{position:fixed;right:14px;bottom:14px;z-index:250;display:grid;gap:8px;max-width:340px}
+.toast{background:var(--paper);border:3px solid var(--ink);border-radius:16px;padding:10px 14px;font-weight:800;box-shadow:0 5px 0 rgba(0,0,0,.18);animation:toastIn .4s cubic-bezier(.3,1.5,.5,1)}
+@keyframes toastIn{from{transform:translateX(120%)}to{transform:none}}
+.scene .swim{animation:swim 6s ease-in-out infinite}
+@keyframes swim{0%,100%{transform:translateX(0)}50%{transform:translateX(26px)}}
+.scene .flick{animation:flick .6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center bottom}
+@keyframes flick{from{transform:scale(1)}to{transform:scale(1.15) rotate(4deg)}}
+.scene .bobs{animation:bob 3s ease-in-out infinite}
+footer.foot{text-align:center;font-size:.85rem;color:var(--ink-soft);font-weight:700;padding:10px 16px 30px}
+
+@media (max-width:900px){
+  .home-wrap,.two{grid-template-columns:1fr}
+  .home-mascot{width:110px;bottom:-30px}
+  .steps{grid-template-columns:repeat(2,1fr)}
+  .species{grid-template-columns:1fr}
+  .memory{grid-template-columns:repeat(3,1fr)}
+  .vs{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .prog-bar{width:70px}
+  .hud-nav{margin-left:0;width:100%}
+  .nav-b{flex:1;padding:6px 4px;font-size:.8rem}
+  .sorter{grid-template-columns:1fr 1fr}
+  .sorter .mid{grid-column:1/-1;order:-1;display:flex;justify-content:center}
+  .tiles{padding:0 30px}
+  .memory{grid-template-columns:repeat(3,1fr)}
+  .card{height:104px}
+  .reward{grid-template-columns:1fr;justify-items:center;text-align:center}
+  .aksi-top{grid-template-columns:1fr;justify-items:center;text-align:center}
+  .spot{height:70px}
+  .coast .zone-h{font-size:.7rem;padding:6px 2px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<header class="hud" id="hud">
+  <div class="hud-in">
+    <button class="hud-logo" id="hudHome" aria-label="Kembali ke beranda"></button>
+    <span class="chip pts" id="hudPts" title="Eco Points">🌿 <b id="ptsVal">0</b> Eco Points</span>
+    <span class="prog" title="Wilayah yang sudah dipulihkan"><span class="prog-bar"><i id="progBar" style="width:0"></i></span><span id="progTxt">0/8</span></span>
+    <span class="chip" id="hudBadge" title="Badge terkumpul">🏅 <b id="badgeVal">0</b></span>
+    <nav class="hud-nav" aria-label="Navigasi game">
+      <button class="nav-b" data-go="map">🗺️ Peta</button>
+      <button class="nav-b" data-go="collect">🎒 Koleksi</button>
+      <button class="nav-b" data-go="aksi">✅ Aksi Bumiku</button>
+      <button class="nav-b" data-go="final">🏆 Lestari</button>
+      <button class="nav-b" id="soundBtn" aria-label="Suara">🔊</button>
+    </nav>
+  </div>
+</header>
+
+<!-- HOME -->
+<section class="screen active" id="scr-home">
+  <div class="cloud" style="width:120px;height:40px;top:8%;animation-duration:60s"></div>
+  <div class="cloud" style="width:180px;height:55px;top:22%;animation-duration:85s;animation-delay:-30s"></div>
+  <div class="cloud" style="width:90px;height:30px;top:55%;animation-duration:70s;animation-delay:-50s"></div>
+  <div id="leaves"></div>
+  <div class="home-wrap">
+    <div>
+      <h1 class="logo" aria-label="BOOMIKOO"><span>B</span><span>O</span><span>O</span><span>M</span><span>I</span><span>K</span><span>O</span><span>O</span></h1>
+      <p class="sub-logo">Petualangan Menjaga Bumi</p>
+      <p class="tagline">Jelajahi Nusantara, Selamatkan Rumah Flora dan Fauna!</p>
+      <div class="narasi">Indonesia adalah rumah bagi ribuan makhluk hidup. Namun, perubahan iklim membuat rumah mereka menghadapi berbagai tantangan. Yuk, jelajahi Nusantara bersama Boomikoo dan bantu menjaga bumi!</div>
+      <div class="home-btns">
+        <button class="btn btn-go btn-big" id="btnStart">🧭 <span id="startLbl">MULAI PETUALANGAN</span></button>
+        <button class="btn btn-ghost btn-big" id="btnMeet">👋 KENALI BOOMIKOO</button>
+      </div>
+    </div>
+    <div class="home-art">
+      <div class="home-map" id="homeMap"></div>
+      <div class="floaty" style="left:-14px;top:-24px">🦜</div>
+      <div class="floaty" style="left:38%;top:-30px;animation-delay:1s">🦋</div>
+      <div class="floaty" style="right:24%;bottom:-26px;animation-delay:.5s">🐢</div>
+      <div class="floaty" style="left:6%;bottom:-24px;animation-delay:1.6s">🦧</div>
+      <div class="home-mascot" id="homeMascot"></div>
+    </div>
+  </div>
+  <div class="waves" aria-hidden="true">
+    <svg class="w2" viewBox="0 0 1200 110" preserveAspectRatio="none"><path d="M0 50 Q75 20 150 50 T300 50 T450 50 T600 50 T750 50 T900 50 T1050 50 T1200 50 V110 H0Z" fill="#2a9fd6"/></svg>
+    <svg viewBox="0 0 1200 110" preserveAspectRatio="none"><path d="M0 60 Q75 35 150 60 T300 60 T450 60 T600 60 T750 60 T900 60 T1050 60 T1200 60 V110 H0Z" fill="#16b3a6"/></svg>
+  </div>
+</section>
+
+<!-- MAP -->
+<section class="screen" id="scr-map">
+  <div class="page">
+    <div class="map-head">
+      <div>
+        <h2>Peta Perjalanan Nusantara</h2>
+        <p>Rute petualangan membentang dari timur ke barat, tapi kamu bebas memulai dari pulau mana saja. Klik sebuah wilayah untuk menjelajah!</p>
+      </div>
+    </div>
+    <div class="map-frame">
+      <div class="map-scroll" id="mapBox"></div>
+    </div>
+    <div class="map-tip" id="mapTip"></div>
+    <div class="chips-row" id="regionChips"></div>
+    <div class="legend"><span>⛵ posisi kapalmu</span><span>✔ bendera hijau = wilayah sudah pulih</span><span>⋯ garis putih = rute timur → barat</span></div>
+  </div>
+</section>
+
+<!-- EXPLORE -->
+<section class="screen" id="scr-explore"><div class="page" id="explore"></div></section>
+
+<!-- COLLECTION -->
+<section class="screen" id="scr-collect"><div class="page" id="collect"></div></section>
+
+<!-- AKSI -->
+<section class="screen" id="scr-aksi"><div class="page" id="aksiPage"></div></section>
+
+<!-- FINAL -->
+<section class="screen" id="scr-final"><div class="page" id="finalPage"></div></section>
+
+<footer class="foot" id="foot" hidden>BOOMIKOO adalah game edukasi. Fakta disusun dari IUCN, BMKG, IPCC, NOAA, jurnal ilmiah, dan media yang mengutip data ilmiah. Lihat tombol SUMBER &amp; FAKTA di setiap wilayah.</footer>
+
+<div class="modal-bg" id="modalBg" role="dialog" aria-modal="true"><div class="modal" id="modal"></div></div>
+<div id="fx" aria-hidden="true"></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+/* =========================================================
+   DATA
+   ========================================================= */
+const STATUS = {CR:'Kritis (CR)',EN:'Genting (EN)',VU:'Rentan (VU)',NT:'Hampir Terancam (NT)',ECO:'Ekosistem',TH:'Terancam (studi 2023)'};
+
+const REGIONS = [
+{ id:'papua', name:'Papua', color:'#ff8a5b', node:[137.0,-6.1], label:[138.4,-3.9],
+  landmark:'Raja Ampat, Papua Barat Daya', teaser:'Surga terumbu karang dan burung cenderawasih di ujung timur Indonesia.',
+  mapIcons:[['cenderawasih',133.4,-1.5],['karang',130.4,-1.3]],
+  scene:'reef',
+  intro:['Boomikoo berlayar ke ujung timur Indonesia: Raja Ampat! Ratusan pulau karst hijau menyembul dari laut biru jernih. Di bawah air, terumbu karang berwarna-warni menjadi kota bagi ribuan ikan.',
+         'Raja Ampat berada di Segitiga Terumbu Karang (Coral Triangle), kawasan laut dengan jenis karang paling beragam di dunia. Di Selat Dampier saja, peneliti mencatat 141 jenis karang keras.',
+         'Masyarakat adat di sini mengenal sasi: aturan adat untuk menutup sementara suatu area laut, supaya ikan dan biota laut sempat tumbuh dan berkembang biak.'],
+  species:[
+    {k:'cenderawasih',n:'Cenderawasih merah',l:'Paradisaea rubra',s:'NT',f:'Hanya hidup di beberapa pulau Raja Ampat, seperti Waigeo dan Batanta. Burung jantan menari dan memamerkan bulu ekornya yang panjang.'},
+    {k:'penyu',n:'Penyu belimbing',l:'Dermochelys coriacea',s:'CR',f:'Penyu terbesar di dunia. Pantai Jamursba Medi di Tambrauw adalah tempat bertelur penting. Subpopulasi Pasifik Barat berstatus Kritis.'},
+    {k:'karang',n:'Karang keras',l:'Scleractinia',s:'ECO',f:'Karang adalah hewan kecil yang hidup berkoloni dan membangun kerangka kapur. Terumbunya melindungi pantai dari ombak.'}],
+  climate:{title:'Laut yang kepanasan',
+    paras:['Di dalam tubuh karang tinggal alga super mungil bernama zooxanthellae. Alga ini membuat makanan untuk karang dan memberinya warna cerah.',
+           'Kalau air laut terlalu panas terlalu lama (disebut gelombang panas laut), alga itu keluar dari tubuh karang. Karang jadi putih pucat. Inilah pemutihan karang atau coral bleaching.',
+           'Karang yang memutih belum tentu mati. Kalau laut segera sejuk lagi, karang bisa pulih. Tapi kalau panas terus, karang bisa kelaparan, sakit, lalu mati.'],
+    facts:[['Peristiwa global ke-4','Sejak awal 2023 dunia mengalami peristiwa pemutihan karang global ke-4, dan karang memutih juga terpotret di Raja Ampat.','NOAA & ICRI, 2024'],
+           ['54% area karang dunia','Dalam setahun, sekitar 54% area terumbu karang dunia mengalami panas yang cukup untuk memicu pemutihan.','NOAA, 2024'],
+           ['Pasir hangat, tukik betina','Jenis kelamin tukik penyu ditentukan suhu pasir. Pasir yang makin panas menghasilkan lebih banyak tukik betina.','IPCC AR6 WGII']],
+    before:'Karang sehat penuh warna', after:'Karang memutih karena laut terlalu panas'},
+  threats:{climate:['Gelombang panas laut memicu pemutihan karang','Pasir pantai yang lebih panas mengubah rasio tukik jantan-betina'],
+           other:['Penangkapan ikan dengan bom dan racun','Jangkar kapal dan sampah plastik','Perburuan burung dan pengambilan telur penyu']},
+  game:{key:'reef',title:'RESCUE THE REEF',instr:'Rumah terumbu karang berantakan! Seret setiap makhluk ke petunjuk yang cocok (atau ketuk makhluknya, lalu ketuk kotaknya). Setelah itu, jawab kuis menjaga laut.'},
+  badge:'reef', restoreMsg:'Laut kembali sejuk, alga mungil pulang ke karang, dan ikan-ikan kembali ramai!',
+  restoreNote:'Di dunia nyata, karang butuh bertahun-tahun untuk pulih, dan hanya bisa pulih bila laut tidak terus memanas. Mengurangi emisi gas rumah kaca serta menjaga laut dari bom ikan dan sampah membantu karang bertahan.',
+  sources:[['NOAA & ICRI (2024). NOAA confirms 4th global coral bleaching event','https://icriforum.org/wp-content/uploads/2024/04/NOAA-confirms-fourth-global-coral-bleaching-event_EMBARGOEDuntil_8am_15Apr2024.pdf'],
+           ['Axios (2024). World’s fourth global coral bleaching event is underway (foto karang memutih di Raja Ampat, 2023)','https://www.axios.com/2024/04/15/global-coral-bleaching-event-noaa'],
+           ['Yuanike dkk. (2019). Keanekaragaman karang keras di Selat Dampier, Raja Ampat. Biodiversitas 20','https://smujo.id/biodiv/article/view/3698'],
+           ['IPCC AR6 WGII (2022). Summary for Policymakers','https://report.ipcc.ch/ar6wg2/pdf/IPCC_AR6_WGII_SummaryForPolicymakers.pdf'],
+           ['IUCN Red List of Threatened Species','https://www.iucnredlist.org']]},
+
+{ id:'maluku', name:'Maluku', color:'#16b3a6', node:[129.6,-4.4], label:[128.6,-5.3],
+  landmark:'Halmahera, Pulau Obi & Kepulauan Rempah', teaser:'Pulau-pulau kecil, hutan mangrove, dan burung nuri merah menyala.',
+  mapIcons:[['nuri',128.0,1.6],['mangrove',130.4,-3.0]],
+  scene:'island',
+  intro:['Selamat datang di Kepulauan Rempah! Dulu, pala dan cengkih dari Maluku membuat pelaut dari seluruh dunia datang ke sini.',
+         'Di hutan Halmahera dan Pulau Obi, burung kasturi ternate yang merah menyala berkicau riuh. Di pesisir, hutan mangrove berdiri di atas "kaki-kaki" akarnya, dan dugong merumput di padang lamun.',
+         'Banyak pulau di Maluku berukuran kecil dan rendah. Kehidupan warganya sangat bergantung pada laut dan pantai yang sehat.'],
+  species:[
+    {k:'nuri',n:'Kasturi ternate',l:'Lorius garrulus',s:'VU',f:'Burung paruh bengkok endemik Maluku Utara. Ancaman terbesarnya adalah penangkapan dan perdagangan ilegal.'},
+    {k:'mangrove',n:'Mangrove (bakau)',l:'Rhizophora spp.',s:'ECO',f:'Akarnya menahan lumpur dan meredam ombak. Hutan mangrove juga menjadi tempat ikan-ikan kecil tumbuh besar.'},
+    {k:'dugong',n:'Dugong',l:'Dugong dugon',s:'VU',f:'Mamalia laut pemakan lamun. Dugong butuh padang lamun yang sehat di perairan dangkal.'}],
+  climate:{title:'Air laut yang terus naik',
+    paras:['Bumi yang memanas membuat es di daratan kutub mencair dan air laut memuai. Akibatnya permukaan laut naik pelan-pelan, tahun demi tahun.',
+           'Di pulau kecil, ombak jadi lebih mudah mengikis pantai, air pasang bisa masuk lebih jauh ke darat, dan air asin bisa merembes ke sumur warga.',
+           'Hutan mangrove adalah benteng alami. Tapi IPCC mengingatkan: jika pemanasan melewati 1,5°C, sebagian ekosistem pesisir bisa kesulitan mengejar laju naiknya air laut.'],
+    facts:[['Pulau kecil paling terdampak','IPCC mencatat pulau kecil makin terdampak oleh suhu naik, kemarau, pola hujan berubah, dan naiknya permukaan laut.','IPCC AR6'],
+           ['Dipantau dari satelit','BMKG memantau kenaikan tinggi muka laut di perairan Indonesia menggunakan data satelit.','BMKG, Catatan Iklim 2024'],
+           ['Bukan cuma iklim','Di Pulau Obi, ribuan kasturi ternate diperkirakan ditangkap setiap tahun untuk diperdagangkan.','Mongabay Indonesia, 2024']],
+    before:'Pantai bermangrove yang sehat', after:'Air laut naik, pantai tergerus'},
+  threats:{climate:['Naiknya permukaan laut dan abrasi pantai','Laut yang lebih hangat menekan padang lamun dan karang'],
+           other:['Penangkapan dan perdagangan burung ilegal','Penebangan mangrove dan pembangunan pesisir','Tambang dan pembukaan hutan di pulau kecil']},
+  game:{key:'island',title:'GUARD THE ISLAND',instr:'Tanam 6 bibit mangrove di tempat yang tepat untuk melindungi pantai. Mangrove hanya tumbuh baik di tempat tertentu. Setelah itu, jawab kuis tentang pulau kecil.'},
+  badge:'island', restoreMsg:'Mangrove tumbuh rapat menjaga pantai, dan kasturi ternate terbang bebas di hutan!',
+  restoreNote:'Menanam mangrove harus di zona pasang-surut supaya bibit hidup. Melindungi burung nuri berarti tidak membeli atau memelihara burung yang ditangkap dari alam.',
+  sources:[['Mongabay Indonesia (2024). BKSDA Maluku amankan 13 burung dari Pulau Obi yang rawan perdagangan paruh bengkok','https://mongabay.co.id/2024/02/18/bksda-maluku-amankan-13-ekor-burung-dari-pulau-obi-yang-rawan-perdagangan-paruh-bengkok/'],
+           ['Mongabay Indonesia (2016). Paruh bengkok itu mendapatkan lagi kebebasannya','https://www.mongabay.co.id/2016/06/04/paruh-bengkok-itu-mendapatkan-lagi-kebebasannya/'],
+           ['IPCC AR6 WGII. Small Islands: outreach presentation','https://apps.ipcc.ch/outreach/documents/675/1674728936.pdf'],
+           ['BMKG (2025). Catatan Iklim dan Kualitas Udara Indonesia 2024','https://iklim.bmkg.go.id/bmkgadmin/storage/buletin/Catatan%20Iklim%20dan%20Kualitas%20Udara%202024%20BMKG.pdf']]},
+
+{ id:'sulawesi', name:'Sulawesi', color:'#3bb273', node:[122.4,-6.3], label:[121.4,-2.6],
+  landmark:'Lore Lindu & Tangkoko', teaser:'Pulau berbentuk huruf K dengan anoa dan tarsius yang tak ada di tempat lain.',
+  mapIcons:[['anoa',122.9,-3.6],['tarsius',124.6,1.9]],
+  scene:'forest',
+  intro:['Pulau berbentuk huruf K ini terletak di Wallacea, wilayah persimpangan antara satwa Asia dan Australia. Karena lama terpisah, banyak satwanya tidak ada di tempat lain di dunia.',
+         'Di hutan Lore Lindu, anoa berjalan diam-diam di semak lebat. Di Tangkoko, tarsius mengintip dengan mata raksasanya dari rongga pohon beringin.',
+         'Anoa adalah kerbau terkecil di dunia. Tarsius bisa memutar kepalanya hampir ke belakang, seperti burung hantu!'],
+  species:[
+    {k:'anoa',n:'Anoa',l:'Bubalus depressicornis & B. quarlesi',s:'EN',f:'Kerbau kerdil endemik Sulawesi. Ada dua jenis, anoa dataran rendah dan anoa gunung, keduanya berstatus Genting.'},
+    {k:'tarsius',n:'Tarsius',l:'Tarsius spp.',s:'VU',f:'Primata mungil bermata besar yang aktif di malam hari. Sulawesi punya banyak jenis tarsius, dan beberapa berstatus Rentan.'},
+    {k:'beringin',n:'Beringin',l:'Ficus spp.',s:'ECO',f:'Pohon besar berongga ini sering menjadi tempat tidur kelompok tarsius. Buahnya juga jadi makanan banyak satwa.'}],
+  climate:{title:'Irama hujan yang berubah',
+    paras:['Hutan Sulawesi hidup mengikuti irama hujan dan kemarau. Pohon berbuah, satwa mencari makan, dan sungai mengalir mengikuti irama itu.',
+           'Perubahan iklim bisa membuat irama ini kacau: kemarau lebih panjang dan hujan lebat datang tiba-tiba. Pohon bisa gagal berbuah, dan satwa lebih sulit mencari makan dan minum.',
+           'Tapi hati-hati menyimpulkan! Untuk anoa dan tarsius, ancaman terbesar saat ini adalah perburuan dan hutan yang dibuka untuk kebun, tambang, dan permukiman. Perubahan iklim menambah tekanan di atas masalah itu.'],
+    facts:[['Tahun terpanas','2024 tercatat sebagai tahun terpanas di Indonesia sejak pengamatan 1981, dengan suhu rata-rata 27,5°C.','BMKG, 2025'],
+           ['Dua anoa, sama-sama Genting','Anoa dataran rendah dan anoa gunung berstatus Genting (Endangered) di Daftar Merah IUCN.','Mongabay Indonesia, 2021'],
+           ['Habitat menyusut','Analisis peta menunjukkan habitat primata endemik di Sulawesi Utara dan Selatan menyusut drastis.','Supriatna dkk., 2015']],
+    before:'Hutan lebat dan hujan yang teratur', after:'Hutan terbuka, kemarau dan hujan tak menentu'},
+  threats:{climate:['Pola hujan dan suhu yang berubah','Kemarau panjang memengaruhi buah dan air'],
+           other:['Perburuan anoa untuk daging dan tanduk','Pembukaan hutan untuk kebun, tambang, permukiman','Tarsius ditangkap untuk dipelihara']},
+  game:{key:'memory',title:'ANOA’S FOREST QUEST',instr:'Balik dua kartu sekaligus dan temukan pasangannya: gambar dengan penjelasannya. Perhatikan mana yang pengaruh iklim dan mana ancaman lain! Lalu jawab kuis konservasi.'},
+  badge:'wildlife', restoreMsg:'Hutan kembali rimbun, anoa aman berkeliaran, dan tarsius bernyanyi di malam hari!',
+  restoreNote:'Kunci menjaga satwa Sulawesi: hentikan perburuan, lindungi hutan dari pembukaan lahan, dan tahan laju perubahan iklim.',
+  sources:[['Mongabay Indonesia (2021). Kenapa anoa dijuluki kerbau kerdil?','https://mongabay.co.id/2021/01/11/kenapa-anoa-dijuluki-kerbau-kerdil/'],
+           ['IPB University. Anoa, dwarf buffalo which are endangered to extinction','https://www.ipb.ac.id/?p=47933'],
+           ['Repi dkk. (2024). Tarsius supriatnai. Jurnal Ilmu Kehutanan UGM 18(1)','https://jurnal.ugm.ac.id/v3/jik/article/view/5393'],
+           ['Supriatna, Winarni & Dwiyahreni (2015). Primates of Sulawesi. Taprobanica 7(3)','https://www.taprobanica.org/m/Archives/Volume-1-8-2009-16/Wallace-Centenary-Issue-Volume-7-Number-3-2015/v7i3189.html'],
+           ['BMKG (2025). 2024 jadi tahun terpanas sepanjang sejarah','https://www.bmkg.go.id/siaran-pers/bmkg-2024-jadi-tahun-terpanas-sepanjang-sejarah-perubahan-iklim-kian-membahayakan-kesehatan-publik']]},
+
+{ id:'nusatenggara', name:'Nusa Tenggara', color:'#f2b632', node:[119.9,-7.4], label:[121.4,-10.7],
+  landmark:'Taman Nasional Komodo & Pulau Rote', teaser:'Savana keemasan, pohon lontar, dan naga purba terakhir di Bumi.',
+  mapIcons:[['komodo',119.3,-7.6],['lontar',123.6,-9.4]],
+  scene:'savanna',
+  intro:['Padang savana keemasan, bukit-bukit kering, dan laut biru: inilah Nusa Tenggara! Di Pulau Komodo dan Rinca, naga purba berjalan perlahan di bawah pohon lontar.',
+         'Masyarakat di Rote dan Sabu memanfaatkan pohon lontar: niranya diolah menjadi gula, daunnya dianyam menjadi topi ti’i langga dan berbagai wadah.',
+         'Komodo adalah kadal terbesar di dunia. Ia hidup di savana dan hutan dataran rendah, jarang naik lebih dari 700 meter di atas permukaan laut.'],
+  species:[
+    {k:'komodo',n:'Komodo',l:'Varanus komodoensis',s:'EN',f:'Hanya hidup di Taman Nasional Komodo dan sebagian Flores. Sejak 2021 statusnya naik dari Rentan menjadi Genting.'},
+    {k:'lontar',n:'Lontar',l:'Borassus flabellifer',s:'ECO',f:'Palem tahan kering yang menjadi sumber gula, minuman, dan bahan anyaman bagi masyarakat NTT.'},
+    {k:'rusa',n:'Rusa timor',l:'Rusa timorensis',s:'VU',f:'Mangsa utama komodo. Kalau rusa diburu manusia, komodo kehilangan makanannya.'}],
+  climate:{title:'Kemarau panjang dan air yang langka',
+    paras:['Nusa Tenggara Timur termasuk wilayah paling kering di Indonesia. Musim hujannya pendek, jadi setiap tetes air sangat berharga.',
+           'Perubahan pola hujan dan kemarau panjang membuat mata air dan kubangan cepat kering. Satwa dan manusia sama-sama kesulitan air.',
+           'Untuk komodo ada tantangan lain: savananya banyak berada di dataran rendah dekat pantai. IUCN memperkirakan naiknya suhu dan air laut bisa mengurangi habitat komodo sedikitnya 30% dalam 45 tahun.'],
+    facts:[['38,4°C di NTT','Oktober 2024, BMKG mencatat suhu harian 38,4°C di Gayawantana, NTT, rekor terpanas di Indonesia saat itu.','BMKG via Kontan, 2024'],
+           ['Naik status jadi Genting','Tahun 2021 IUCN menaikkan status komodo menjadi Genting, dengan alasan perubahan iklim dan hilangnya habitat di luar taman nasional.','Natural History Museum, 2021'],
+           ['Ilmuwan juga berdiskusi','Ahli konservasi Indonesia, Prof. Jatna Supriatna, mengingatkan bahwa angka hilangnya habitat itu berasal dari model prediksi.','The Jakarta Post / The Conversation, 2021']],
+    before:'Savana hijau dan kubangan berair', after:'Kubangan mengering di kemarau panjang'},
+  threats:{climate:['Kemarau panjang dan pola hujan berubah','Naiknya air laut di savana dataran rendah'],
+           other:['Perburuan rusa, mangsa komodo','Hilangnya habitat di Flores di luar taman nasional','Pembakaran savana']},
+  game:{key:'water',title:'MISSION SAVE WATER',instr:'Isi embung untuk satwa savana! Seret setiap kartu ke wadah HEMAT AIR atau BOROS AIR (atau ketuk kartunya, lalu ketuk wadahnya). Jawaban benar mengisi embung.'},
+  badge:'water', restoreMsg:'Embung terisi, rusa bisa minum, dan komodo berjemur di savana yang sehat!',
+  restoreNote:'Di NTT, warga dan pemerintah membangun embung untuk menampung air hujan. Menanam pohon di sekitar mata air juga membantu air meresap ke tanah.',
+  sources:[['Natural History Museum (2021). Komodo dragon is now listed as Endangered as rising sea levels threaten its survival','https://www.nhm.ac.uk/discover/news/2021/september/komodo-dragon-is-now-listed-as-endangered-from-rising-sea-levels.html'],
+           ['NPR via MPR News (2021). Climate change is threatening Komodo dragons','https://www.mprnews.org/story/2021/09/04/npr-climate-change-endangered-komodo-dragons-largest-lizards-iucn'],
+           ['Supriatna, J. (2021). Why we must reassess the komodo dragon’s Endangered status. The Jakarta Post','https://www.thejakartapost.com/academia/2021/09/27/why-we-must-reassess-the-komodo-dragons-endangered-status-'],
+           ['Kontan (2024). Suhu Oktober capai 38,4°C (data BMKG)','https://nasional.kontan.co.id/news/terik-mencengkam-suhu-oktober-capai-384c-tahun-2024-diprediksi-pecah-rekor-panas'],
+           ['BMKG (2025). Catatan Iklim dan Kualitas Udara Indonesia 2024','https://iklim.bmkg.go.id/bmkgadmin/storage/buletin/Catatan%20Iklim%20dan%20Kualitas%20Udara%202024%20BMKG.pdf']]},
+
+{ id:'bali', name:'Bali', color:'#ff6f91', node:[115.4,-7.3], label:[115.1,-9.7],
+  landmark:'Taman Nasional Bali Barat & Bondalem', teaser:'Rumah jalak Bali, pantai penyu, dan terumbu karang Bali utara.',
+  mapIcons:[['jalak',114.6,-7.3],['penyu',116.2,-9.6]],
+  scene:'beach',
+  intro:['Pulau Dewata terkenal dengan pantai, sawah bertingkat, dan pura. Di Taman Nasional Bali Barat hidup jalak Bali, burung putih bersih bertopeng biru yang hanya ada di pulau ini.',
+         'Pada malam hari, penyu naik ke pantai untuk bertelur. Banyak desa di Bali punya kelompok pelestari penyu yang menjaga sarang sampai tukik menetas.',
+         'Di Bali utara, warga Desa Bondalem menanam dan merawat terumbu karang sejak 2008.'],
+  species:[
+    {k:'jalak',n:'Jalak Bali',l:'Leucopsar rothschildi',s:'CR',f:'Endemik Bali. Sekitar tahun 2002, di alam liar Taman Nasional Bali Barat hanya tersisa 6 ekor. Kini populasinya dibantu lewat pelepasliaran.'},
+    {k:'penyu',n:'Penyu lekang',l:'Lepidochelys olivacea',s:'VU',f:'Sering bertelur di pantai-pantai Bali. Tukiknya harus berjalan sendiri ke laut setelah menetas.'},
+    {k:'karang',n:'Terumbu karang Bali utara',l:'Scleractinia',s:'ECO',f:'Akhir 2023, banyak karang di Bondalem memutih ketika suhu laut naik saat El Niño.'}],
+  climate:{title:'Pantai yang memanas',
+    paras:['Pantai Bali adalah rumah penyu dan pintu masuk ke terumbu karang.',
+           'Saat El Niño 2023 membuat laut memanas, banyak karang di Bondalem, Bali utara, memutih. Seorang pegiat konservasi melihat sekitar 90% karang yang ia rawat kehilangan warnanya.',
+           'Penyu juga merasakannya. Pasir yang lebih panas menghasilkan lebih banyak tukik betina, sementara abrasi dan naiknya air laut bisa menggerus pantai tempat bertelur.'],
+    facts:[['90% karang memutih','Akhir 2023, sekitar 90% karang yang dirawat warga Bondalem kehilangan warnanya karena laut memanas.','Reuters via The Jakarta Post, 2024'],
+           ['Bukan karena iklim','Jalak Bali terancam terutama karena perburuan untuk diperdagangkan dan alih fungsi hutan.','Mongabay Indonesia, 2022 & 2025'],
+           ['Karang bisa pulih','Karang yang memutih tidak selalu mati. Pada Juni 2024, ikan kembali berenang di karang Bondalem yang mulai pulih.','Reef Check, 2024']],
+    before:'Pantai bersih dan karang berwarna', after:'Karang memutih dan sampah menumpuk'},
+  threats:{climate:['Laut memanas memicu pemutihan karang','Abrasi pantai dan pasir yang lebih panas'],
+           other:['Sampah plastik di pantai dan laut','Perburuan dan perdagangan jalak Bali','Lampu terang di pantai membingungkan tukik']},
+  game:{key:'beach',title:'BEACH GUARDIAN',instr:'Bersihkan pantai sebelum tukik menetas! Ketuk semua sampah untuk dimasukkan ke karung. Hati-hati, jangan ambil makhluk hidup atau benda alami.'},
+  badge:'beach', restoreMsg:'Pantai bersih! Tukik berlari ke laut dan karang mulai berwarna lagi!',
+  restoreNote:'Membersihkan pantai menolong penyu. Tapi untuk karang, laut juga harus berhenti memanas, jadi mengurangi emisi tetap penting.',
+  sources:[['Mongabay Indonesia (2025). Jalak bali, burung eksotis Indonesia yang terancam punah','https://mongabay.co.id/2025/04/13/jalak-bali-burung-eksotis-indonesia-yang-terancam-punah/'],
+           ['Mongabay Indonesia (2022). Berharap populasi jalak bali di alam liar meningkat','https://mongabay.co.id/2022/08/26/berharap-populasi-jalak-bali-di-alam-liar-meningkat/'],
+           ['Reuters via The Jakarta Post (2024). Coral bleachings devastate Bali reefs as sea temperatures rise','https://www.thejakartapost.com/indonesia/2024/07/05/coral-bleachings-devastate-bali-reefs-as-sea-temperatures-rise.html'],
+           ['Reef Check (2024). Fourth global coral bleaching event confirmed (foto Bondalem, Bali)','https://www.reefcheck.org/fourth-global-coral-bleaching-event-confirmed/'],
+           ['Jurnal Sembio, Universitas Mahadewa. Populasi jalak bali, ketersediaan pakan, dan kemarau El Niño','https://ojs.mahadewa.ac.id/index.php/sembio/article/download/4527/2862/16247']]},
+
+{ id:'kalimantan', name:'Kalimantan', color:'#b07cd8', node:[113.6,-4.7], label:[113.4,0.2],
+  landmark:'Taman Nasional Sebangau & hutan mangrove pesisir', teaser:'Hutan rawa gambut, orangutan, bekantan berhidung panjang, dan burung rangkong.',
+  mapIcons:[['rangkong',112.0,-1.6],['bekantan',116.2,-2.6]],
+  scene:'peat',
+  intro:['Kalimantan adalah bagian Indonesia dari Pulau Borneo, pulau terbesar ketiga di dunia. Hutan hujannya dialiri sungai-sungai besar seperti Kapuas dan Barito.',
+         'Di rawa gambut Sebangau, Kalimantan Tengah, hidup salah satu populasi orangutan terbesar di dunia. Di hutan bakau dan tepi sungai, bekantan berhidung panjang melompat dari dahan ke air.',
+         'Dalam budaya Dayak, burung enggang atau rangkong adalah simbol alam atas, dan rupanya sering tampil dalam ukiran.'],
+  species:[
+    {k:'orangutan',n:'Orangutan Kalimantan',l:'Pongo pygmaeus',s:'CR',f:'Kera besar yang hidup di pohon. Induk betina biasanya melahirkan satu anak setiap 7–8 tahun, jadi populasinya sangat lambat pulih.'},
+    {k:'bekantan',n:'Bekantan',l:'Nasalis larvatus',s:'EN',f:'Primata endemik Kalimantan berhidung panjang, dijuluki monyet belanda. Hidupnya bergantung pada hutan mangrove, rawa, dan tepi sungai.'},
+    {k:'rangkong',n:'Rangkong gading',l:'Rhinoplax vigil',s:'CR',f:'Maskot Kalimantan Barat. Pada 2015 statusnya melonjak dari Hampir Terancam menjadi Kritis karena paruhnya diburu untuk diperdagangkan.'}],
+  climate:{title:'Gambut yang mengering',
+    paras:['Hutan rawa gambut seperti spons raksasa. Tanahnya tersusun dari sisa tumbuhan yang menyimpan air dan karbon selama ribuan tahun.',
+           'Saat El Niño, kemarau menjadi lebih kering. Gambut yang dikeringkan dengan kanal untuk perkebunan mudah terbakar. Apinya bisa menjalar di bawah tanah, dan asapnya membuat satwa dan manusia sesak napas.',
+           'Pada 2026, El Niño kembali memicu kebakaran di Kalimantan Barat. Kebakaran ini adalah gabungan dari iklim yang kering, gambut yang rusak, dan lahan yang dibakar manusia.'],
+    facts:[['Diselamatkan dari asap','Sepanjang Agustus 2026, tim YIARI dan petugas pemerintah menyelamatkan tujuh orangutan Kalimantan dari kebakaran hutan.','Mongabay, 2026'],
+           ['Sekat kanal','Sekat kanal menahan air di lahan gambut supaya tetap lembap, sehingga risiko kebakaran berkurang.','BRGM via Antara'],
+           ['Kerja bersama berhasil','Luas gambut yang terbakar pada 2023 turun sekitar 70% dibanding 2019, setelah restorasi gambut bersama masyarakat.','Pusaka DPR RI, 2025']],
+    before:'Rawa gambut basah dan rimbun', after:'Gambut kering, kanal, dan kebakaran'},
+  threats:{climate:['Kemarau ekstrem saat El Niño mengeringkan gambut','Naiknya air laut di hutan mangrove pesisir'],
+           other:['Gambut dikeringkan dengan kanal dan lahan dibakar','Hutan dan mangrove diubah menjadi kebun dan tambang','Perburuan rangkong gading untuk diambil paruhnya']},
+  game:{key:'peat',title:'PEATLAND GUARDIAN',instr:'Gambut mengering karena kanal! Ketuk setiap petak kanal untuk memasang sekat kanal supaya air tertahan dan gambut basah kembali. Jangan ganggu pohon dan rumah warga. Setelah itu, jawab kuis.'},
+  badge:'peat', restoreMsg:'Gambut basah kembali, asap menghilang, dan orangutan serta bekantan pulang ke hutannya!',
+  restoreNote:'Di dunia nyata, BRGM bersama kelompok masyarakat membangun sekat kanal dan sumur bor untuk membasahi gambut, terutama menjelang kemarau. Kerja bersama warga adalah kuncinya!',
+  sources:[['Mongabay (2026). Rescuers scramble to save orangutans as El Niño-boosted fires spread across Borneo','https://news.mongabay.com/2026/09/rescuers-scramble-to-save-orangutans-as-el-nino-boosted-fires-spread-across-borneo/'],
+           ['Eco-Business (2026). Rescuers race to protect orangutans from El Niño fires in Borneo','https://www.eco-business.com/news/rescuers-race-to-protect-orangutans-from-el-nino-fires-in-borneo/'],
+           ['Mongabay Indonesia (2022). Bekantan, monyet belanda yang menyukai hutan mangrove','https://mongabay.co.id/2022/08/22/bekantan-monyet-belanda-yang-menyukai-hutan-mangrove/'],
+           ['Mongabay Indonesia (2015). Enggang gading yang mendadak Kritis','https://mongabay.co.id/2015/12/16/enggang-gading-yang-mendadak-kritis/'],
+           ['Mongabay Indonesia (2017). Mencegah hilangnya enggang gading di alam liar','https://mongabay.co.id/2017/11/26/mencegah-hilangnya-enggang-gading-di-alam-liar-dengan-srak/'],
+           ['Antara Jambi. BRGM, Unja dan warga cari solusi cegah kebakaran gambut berulang','https://jambi.antaranews.com/berita/565770/brgm-unja-dan-warga-desa-rantau-rasau-cari-solusi-cegah-kebakaran-gambut-berulang'],
+           ['Pusaka DPR RI (2025). Info Singkat: restorasi gambut dan pencegahan karhutla','https://berkas.dpr.go.id/pusaka/files/info_singkat/Info%20Singkat-XVII-11-I-P3DI-Juni-2025-189.pdf']]},
+
+{ id:'jawa', name:'Jawa', color:'#7cc94f', node:[110.6,-5.6], label:[110.0,-9.1],
+  landmark:'Taman Nasional Ujung Kulon & hutan jati', teaser:'Rumah terakhir badak Jawa dan hutan jati yang meranggas di kemarau.',
+  mapIcons:[['badak',104.9,-7.6],['elang',111.4,-5.9]],
+  scene:'teak',
+  intro:['Di ujung barat Pulau Jawa ada Ujung Kulon, hutan hujan dataran rendah yang menjadi rumah terakhir badak Jawa di dunia.',
+         'Di bagian tengah dan timur Jawa, hutan jati berdiri berbaris. Saat kemarau, pohon jati menggugurkan daunnya untuk menghemat air. Di pegunungan, elang Jawa melayang mencari mangsa.',
+         'Jawa adalah pulau terpadat di Indonesia. Hutannya kini banyak tinggal berupa kepingan yang dikelilingi sawah, jalan, dan kota.'],
+  species:[
+    {k:'badak',n:'Badak Jawa',l:'Rhinoceros sondaicus',s:'CR',f:'Badak bercula satu. Kini diperkirakan tersisa 87–100 ekor, semuanya di Taman Nasional Ujung Kulon, Banten (Kementerian Kehutanan, 2025).'},
+    {k:'elang',n:'Elang Jawa',l:'Nisaetus bartelsi',s:'EN',f:'Burung pemangsa berjambul yang dianggap mirip Garuda. Ia butuh hutan pegunungan yang luas dan tersambung.'},
+    {k:'jati',n:'Jati',l:'Tectona grandis',s:'ECO',f:'Pohon yang meranggas saat kemarau. Banyak hutan jati di Jawa adalah hutan tanaman yang dikelola manusia.'}],
+  climate:{title:'Hutan yang terpotong-potong',
+    paras:['BMKG mencatat Jawa bagian utara termasuk wilayah yang memanas paling cepat, lebih dari 0,3°C per dekade. Kemarau yang lebih panjang membuat hutan jati meranggas lebih lama dan lebih rawan terbakar.',
+           'Saat iklim berubah, satwa perlu berpindah untuk mencari makan, air, atau tempat yang lebih cocok. Tapi di Jawa, hutan tinggal kepingan yang dipisahkan sawah, jalan, dan kota.',
+           'Karena itu satwa butuh koridor: "jembatan hijau" berupa jalur hutan yang menyambungkan kepingan-kepingan hutan.'],
+    facts:[['Badak tidak tinggal di hutan jati','Rumah terakhir badak Jawa adalah hutan hujan dataran rendah Ujung Kulon. Ancamannya: populasi sangat kecil di satu tempat, perburuan, dan pakan terbatas.','Mongabay Indonesia, 2025'],
+           ['Operasi translokasi','Agustus 2025 pemerintah memulai pemindahan badak Jawa ke kawasan khusus (JRSCA) di Ujung Kulon untuk menambah keturunan.','Kompas, 2025'],
+           ['Memanas lebih cepat','Sumatra bagian timur, Jawa bagian utara, Kalimantan, dan Sulawesi bagian utara memanas lebih dari 0,3°C per dekade.','BMKG via Bisnis.com']],
+    before:'Hutan tersambung dari ujung ke ujung', after:'Hutan terpotong sawah, jalan, dan kemarau'},
+  threats:{climate:['Kemarau lebih panjang dan suhu naik','Hutan jati lebih rawan kebakaran'],
+           other:['Perburuan badak Jawa','Populasi badak sangat kecil dan hanya di satu lokasi','Hutan terpecah oleh jalan, kebun, dan permukiman']},
+  game:{key:'connector',title:'FOREST CONNECTOR',instr:'Putar petak-petak hutan (ketuk untuk memutar) sampai ada jalur hijau yang menyambung dari kepingan hutan di kiri ke hutan baru di kanan. Petak desa dan sawah tidak bisa diputar.'},
+  badge:'connector', restoreMsg:'Kepingan hutan tersambung! Satwa bisa berpindah dengan aman lewat koridor hijau.',
+  restoreNote:'Koridor hutan membantu banyak satwa. Untuk badak Jawa, yang paling penting adalah patroli antiperburuan, menjaga pakan, dan mencari habitat kedua yang aman.',
+  sources:[['Kompas.com (2025). Hari Badak Sedunia 2025: populasi dan upaya konservasinya','https://lestari.kompas.com/read/2025/09/22/115824986/hari-badak-sedunia-2025-populasi-dan-upaya-konservasinya'],
+           ['Mongabay Indonesia (2025). Nasib badak jawa di ujung tanduk, hanya ada di Ujung Kulon','https://mongabay.co.id/2025/09/22/nasib-badak-jawa-di-ujung-tanduk-hanya-ada-di-ujung-kulon/'],
+           ['Mongabay Indonesia (2025). Laporan: badak jawa dan badak sumatera di ambang kepunahan','https://mongabay.co.id/2025/08/30/laporan-badak-jawa-dan-badak-sumatera-di-ambang-kepunahan/'],
+           ['Bisnis.com (2022). Cek fakta suhu panas di Indonesia (data tren BMKG)','https://teknologi.bisnis.com/read/20220519/84/1534943/cek-fakta-suhu-panas-di-indonesia-disebabkan-gelombang-panas']]},
+
+{ id:'sumatra', name:'Sumatra', color:'#1f8a5b', node:[106.7,-4.3], label:[100.8,-0.6],
+  landmark:'Leuser & hutan Bengkulu', teaser:'Hutan hujan raksasa, orangutan, harimau, dan bunga terbesar di dunia.',
+  mapIcons:[['orangutan',97.6,3.3],['rafflesia',101.6,-4.9]],
+  scene:'rainforest',
+  intro:['Pulau paling barat dalam rute! Ekosistem Leuser di Sumatra adalah salah satu tempat langka di dunia di mana orangutan, harimau, gajah, dan badak hidup di hutan yang sama.',
+         'Di hutan Bengkulu, Rafflesia arnoldii mekar: bunga tunggal terbesar di dunia. Baunya seperti daging busuk untuk mengundang lalat penyerbuk.',
+         'Sebagian hutan Sumatra tumbuh di atas gambut: tanah dari tumpukan sisa tumbuhan yang menyimpan banyak air dan karbon.'],
+  species:[
+    {k:'orangutan',n:'Orangutan Sumatra',l:'Pongo abelii',s:'CR',f:'Kera besar yang hampir seluruh hidupnya di atas pohon. Sumatra juga punya orangutan Tapanuli, yang sama-sama Kritis.'},
+    {k:'rafflesia',n:'Rafflesia arnoldii',l:'Rafflesia arnoldii',s:'TH',f:'Parasit yang hidup di batang tumbuhan merambat Tetrastigma. Studi 2023 menilai ke-42 jenis Rafflesia terancam punah.'},
+    {k:'harimau',n:'Harimau Sumatra',l:'Panthera tigris sumatrae',s:'CR',f:'Harimau terakhir Indonesia yang masih hidup di alam. Ia butuh hutan luas dan mangsa yang cukup.'}],
+  climate:{title:'Kemarau, gambut, dan api',
+    paras:['Saat El Niño datang, Indonesia jadi lebih kering. Perubahan iklim bisa membuat kemarau ekstrem lebih sering terjadi.',
+           'Gambut yang dikeringkan dengan kanal untuk perkebunan menjadi seperti bahan bakar. Api bisa menjalar di bawah tanah dan menghasilkan asap tebal berhari-hari.',
+           'Tapi api biasanya tidak menyala sendiri. Banyak kebakaran dimulai oleh orang yang membakar untuk membuka lahan. Jadi kebakaran besar adalah gabungan iklim yang kering, gambut yang rusak, dan aktivitas manusia.'],
+    facts:[['Penurunan tiap dekade','IUCN mencatat kebakaran berulang, terutama di hutan gambut, menyebabkan penurunan tajam populasi orangutan kira-kira sekali tiap dekade.','IUCN via Mongabay, 2026'],
+           ['42 jenis terancam','Semua 42 jenis Rafflesia terancam, dan sedikitnya 67% habitatnya berada di luar kawasan lindung.','Universitas Oxford, 2023'],
+           ['El Niño 2026','Pada 2026, El Niño kembali memicu kebakaran di Kalimantan, dan petugas menyelamatkan orangutan dari asap.','Mongabay, 2026']],
+    before:'Hutan hujan yang lembap', after:'Kemarau ekstrem dan kebakaran lahan'},
+  threats:{climate:['Kemarau ekstrem saat El Niño makin terasa','Suhu lebih panas mengeringkan hutan'],
+           other:['Membakar untuk membuka lahan','Gambut dikeringkan dengan kanal','Perburuan dan perdagangan satwa liar']},
+  game:{key:'rainforest',title:'RAINFOREST RESCUE',instr:'Pertama, jawab 4 pertanyaan tentang cara mencegah kebakaran hutan. Lalu tanam kembali pohon di lahan bekas terbakar.'},
+  badge:'forest', restoreMsg:'Hutan kembali hijau, asap menghilang, dan orangutan pulang ke pohonnya!',
+  restoreNote:'Hutan yang terbakar butuh puluhan tahun untuk pulih. Mencegah kebakaran (tidak membakar lahan dan membasahi kembali gambut) jauh lebih mudah daripada memulihkannya.',
+  sources:[['University of Oxford (2023). Researchers issue urgent call to save the world’s largest flower, Rafflesia','https://www.ox.ac.uk/news/2023-09-21-researchers-issue-urgent-call-save-world-s-largest-flower-rafflesia-extinction'],
+           ['Mongabay (2026). Rescuers scramble to save orangutans as El Niño-boosted fires spread across Borneo','https://news.mongabay.com/2026/09/rescuers-scramble-to-save-orangutans-as-el-nino-boosted-fires-spread-across-borneo/'],
+           ['Scientific American. Indonesia blazes threaten endangered orangutans','https://www.scientificamerican.com/article/indonesia-blazes-threaten-endangered-orangutans/'],
+           ['IPCC AR6 WGII (2022). Summary for Policymakers','https://report.ipcc.ch/ar6wg2/pdf/IPCC_AR6_WGII_SummaryForPolicymakers.pdf'],
+           ['BMKG (2025). Catatan Iklim dan Kualitas Udara Indonesia 2024','https://iklim.bmkg.go.id/bmkgadmin/storage/buletin/Catatan%20Iklim%20dan%20Kualitas%20Udara%202024%20BMKG.pdf']]}
+];
+
+const LVL = {besar:['lv-besar','🌡️ Dampak iklim besar'],tambah:['lv-tambah','➕ Iklim menambah tekanan'],riset:['lv-riset','🔬 Belum banyak diteliti']};
+const IMPACTS = {
+ papua:[['cenderawasih','Cenderawasih merah','tambah','Hutan pulau kecil bisa makin panas dan kering, sehingga pohon tempat menari dan buah makanannya bisa terganggu. Saat ini ancaman terbesarnya masih perburuan dan hilangnya hutan.'],
+        ['penyu','Penyu belimbing','besar','Pasir yang lebih panas membuat lebih banyak tukik betina menetas, dan pasir yang terlalu panas bisa membuat telur gagal menetas. Laut yang naik juga dapat menenggelamkan pantai tempat bertelur.'],
+        ['karang','Karang keras','besar','Gelombang panas laut membuat karang memutih. Laut yang menyerap karbon dioksida juga menjadi lebih asam, sehingga karang lebih sulit membangun kerangka kapurnya.']],
+ maluku:[['nuri','Kasturi ternate','riset','Dampak iklim pada burung ini belum banyak diteliti. Yang sudah jelas, penangkapan dan perdagangan adalah ancaman utamanya. Hutan yang utuh membuatnya lebih tahan menghadapi perubahan.'],
+         ['mangrove','Mangrove','besar','Jika laut naik terlalu cepat, mangrove bisa tenggelam karena tidak sempat tumbuh mundur ke darat, apalagi jika daratan di belakangnya sudah dibangun.'],
+         ['dugong','Dugong','tambah','Padang lamun bisa rusak oleh gelombang panas laut dan badai. Kalau lamun hilang, dugong kehilangan makanannya.']],
+ sulawesi:[['anoa','Anoa','tambah','Kemarau panjang dapat mengeringkan kubangan dan sumber air bermineral yang dipakai anoa untuk minum dan mendinginkan tubuh.'],
+           ['tarsius','Tarsius','tambah','Tarsius makan serangga. Perubahan hujan dan suhu bisa mengubah jumlah serangga, tetapi hilangnya hutan masih ancaman terbesarnya.'],
+           ['beringin','Beringin','tambah','Kemarau ekstrem bisa membuat pohon gagal berbuah. Padahal banyak satwa hutan bergantung pada buah ara saat makanan lain sedang sedikit.']],
+ nusatenggara:[['komodo','Komodo','besar','Savana dataran rendah tempat komodo hidup bisa tergenang laut yang naik. IUCN memperkirakan habitatnya berkurang sedikitnya 30% dalam 45 tahun.'],
+               ['lontar','Lontar','tambah','Lontar termasuk palem yang tahan kering, sehingga menjadi andalan warga saat kemarau. Tetapi bibit muda tetap butuh air untuk bisa tumbuh.'],
+               ['rusa','Rusa timor','tambah','Kemarau panjang membuat rumput mengering dan kubangan surut. Kalau rusa kekurangan pakan dan air, komodo pun ikut kekurangan mangsa.']],
+ bali:[['jalak','Jalak Bali','tambah','Penelitian di Taman Nasional Bali Barat mencatat populasi jalak Bali berubah-ubah mengikuti kondisi iklim dan ketersediaan pakan, termasuk saat kemarau panjang El Niño. Ancaman terbesarnya tetap perburuan.'],
+       ['penyu','Penyu lekang','besar','Pasir yang makin panas mengubah jumlah tukik jantan dan betina, sementara abrasi dan laut yang naik menggerus pantai tempat bertelur.'],
+       ['karang','Terumbu karang Bali utara','besar','Laut yang memanas saat El Niño 2023 membuat banyak karang di Bondalem memutih. Karang bisa pulih kalau laut kembali sejuk.']],
+ kalimantan:[['orangutan','Orangutan Kalimantan','besar','Kebakaran saat kemarau ekstrem merusak hutan tempat orangutan makan dan tidur. Asap tebal yang berlangsung berhari-hari bisa membuat orangutan sesak napas dan kekurangan oksigen.'],
+             ['bekantan','Bekantan','tambah','Bekantan bergantung pada mangrove dan sungai. Jika laut naik dan air asin masuk lebih jauh, hutan tepi sungai tempatnya makan bisa berubah. Kini ancaman terbesarnya kerusakan mangrove, perburuan, dan kebakaran.'],
+             ['rangkong','Rangkong gading','tambah','Rangkong butuh pohon tua yang tinggi untuk bersarang. Kebakaran dan kemarau ekstrem bisa merobohkan pohon-pohon itu. Ancaman terbesarnya tetap perburuan paruhnya.']],
+ jawa:[['badak','Badak Jawa','tambah','Ujung Kulon berada di pesisir, jadi laut yang naik dan cuaca ekstrem menambah risiko. Tetapi populasi yang sangat kecil dan perburuan masih ancaman terbesarnya.'],
+       ['elang','Elang Jawa','tambah','Saat suhu naik, mangsa dan tumbuhan di gunung bisa bergeser ke tempat yang lebih tinggi. Hutan Jawa yang terpotong-potong membuat elang sulit ikut berpindah.'],
+       ['jati','Jati','tambah','Kemarau yang lebih panjang membuat jati meranggas lebih lama, dan daun keringnya yang menumpuk membuat hutan lebih rawan terbakar.']],
+ sumatra:[['orangutan','Orangutan Sumatra','besar','Kebakaran gambut saat kemarau ekstrem menghancurkan hutan buah dan pohon tidurnya. IUCN mencatat kebakaran berulang menyebabkan penurunan tajam populasi orangutan.'],
+          ['rafflesia','Rafflesia arnoldii','tambah','Rafflesia hidup menumpang pada tumbuhan merambat di hutan yang lembap. Kemarau dan kebakaran bisa mematikan inangnya, tetapi ancaman utamanya adalah hutan yang dibuka.'],
+          ['harimau','Harimau Sumatra','tambah','Kebakaran dan hutan yang menyempit bisa mendorong harimau keluar hutan untuk mencari mangsa, sehingga lebih sering berkonflik dengan manusia.']]
+};
+const RID = Object.fromEntries(REGIONS.map(r=>[r.id,r]));
+
+const BADGES = {
+  reef:{n:'Reef Protector',ic:'🪸',d:'Menyelamatkan terumbu karang Raja Ampat'},
+  island:{n:'Island Keeper',ic:'🏝️',d:'Menjaga pesisir pulau kecil Maluku'},
+  wildlife:{n:'Wildlife Friend',ic:'🐾',d:'Mengenal dan melindungi satwa Sulawesi'},
+  water:{n:'Water Saver',ic:'💧',d:'Menghemat air untuk savana Nusa Tenggara'},
+  beach:{n:'Beach Guardian',ic:'🐢',d:'Membersihkan pantai penyu di Bali'},
+  connector:{n:'Forest Connector',ic:'🌉',d:'Menyambung kepingan hutan Jawa'},
+  forest:{n:'Forest Guardian',ic:'🌳',d:'Menjaga hutan hujan Sumatra dari api'},
+  peat:{n:'Peatland Guardian',ic:'🌊',d:'Membasahi kembali gambut Kalimantan'},
+  climate:{n:'Climate Hero',ic:'🌡️',d:'Memulihkan 4 wilayah Nusantara'},
+  nusantara:{n:'Nusantara Guardian',ic:'🏅',d:'Memulihkan kedelapan wilayah'},
+  action:{n:'Earth Action Hero',ic:'🌍',d:'Menyelesaikan semua aksi individu'},
+  team:{n:'Team Earth',ic:'🤝',d:'Menyelesaikan semua aksi kolaborasi'}
+};
+const BADGE_ORDER = ['reef','island','wildlife','water','beach','peat','connector','forest','climate','nusantara','action','team'];
+
+const AKSI_IND = [
+  {id:'listrik',ic:'⚡',n:'Hemat listrik',tag:'Kurangi emisi',t:['Matikan lampu, kipas, dan TV saat tidak dipakai','Cabut charger setelah baterai penuh','Pakai cahaya matahari di siang hari'],w:'Sebagian besar listrik Indonesia masih berasal dari pembangkit berbahan bakar fosil yang melepas gas rumah kaca.'},
+  {id:'jalan',ic:'🚲',n:'Jalan kaki, bersepeda, atau naik angkutan umum',tag:'Kurangi emisi',t:['Jalan kaki atau bersepeda ke sekolah jika dekat dan aman','Berangkat bersama teman satu arah','Naik angkutan umum bersama orang tua'],w:'Kendaraan bermotor membakar bensin dan solar yang melepas gas rumah kaca.'},
+  {id:'makan',ic:'🍚',n:'Habiskan makanan',tag:'Kurangi emisi',t:['Ambil makanan secukupnya','Bawa bekal dari rumah','Jadikan kulit buah dan sisa sayur kompos'],w:'Makanan yang membusuk di tempat sampah menghasilkan gas metana, gas rumah kaca yang sangat kuat.'},
+  {id:'sampah',ic:'🥤',n:'Kurangi sampah plastik',tag:'Jaga alam',t:['Bawa botol minum dan kotak bekal','Tolak sedotan dan kantong plastik','Pilah sampah organik dan anorganik'],w:'Plastik dibuat dari minyak bumi, dan sampahnya bisa terbawa ke laut lalu dimakan penyu.'},
+  {id:'ulang',ic:'♻️',n:'Pakai barang berulang kali',tag:'Kurangi emisi',t:['Pakai tas kain untuk belanja','Ubah botol bekas jadi pot tanaman','Tukar buku dan mainan dengan teman'],w:'Setiap barang baru butuh energi dan bahan untuk dibuat. Memakai ulang berarti menghemat keduanya.'},
+  {id:'air',ic:'💧',n:'Hemat air',tag:'Siap hadapi dampak',t:['Tutup keran saat menyikat gigi','Mandi secukupnya pakai gayung','Pakai air bekas cuci sayur untuk menyiram tanaman'],w:'Saat kemarau makin panjang, air bersih makin berharga, seperti di NTT.'},
+  {id:'tanaman',ic:'🌱',n:'Tanam dan rawat tanaman',tag:'Jaga alam',t:['Tanam satu tanaman di rumah','Siram secukupnya, pagi atau sore','Catat pertumbuhannya setiap minggu'],w:'Tumbuhan menyerap karbon dioksida, meneduhkan, dan menjadi rumah serangga penyerbuk.'},
+  {id:'lingkungan',ic:'🦜',n:'Tidak membeli satwa liar',tag:'Jaga alam',t:['Jangan membeli burung atau satwa liar sebagai peliharaan','Beri tahu orang dewasa jika melihat satwa dilindungi dijual','Amati satwa di alam atau di taman satwa resmi'],w:'Perdagangan adalah ancaman terbesar bagi jalak Bali, kasturi ternate, dan rangkong gading.'}
+];
+const AKSI_KOL = [
+  {id:'k_energi',ic:'💡',n:'Tim Hemat Energi Kelas',tag:'Kurangi emisi',t:['Bentuk piket penjaga sakelar yang mematikan lampu dan kipas saat istirahat','Buka jendela supaya kelas terang dan sejuk','Bersama guru, pantau pemakaian listrik sekolah'],w:'Satu kelas yang hemat energi setiap hari menghasilkan penghematan yang jauh lebih besar daripada satu orang.'},
+  {id:'k_bank',ic:'🏦',n:'Bank Sampah Sekolah atau RT',tag:'Kurangi emisi',t:['Kumpulkan dan pilah sampah bersama teman sekelas','Setor botol, kardus, dan kertas ke bank sampah','Pakai hasilnya untuk kegiatan kelas'],w:'Sampah yang dipilah bisa didaur ulang dan tidak menumpuk di tempat pembuangan.'},
+  {id:'k_kebun',ic:'🌳',n:'Kebun dan Pohon Sekolah',tag:'Jaga alam',t:['Tanam pohon atau sayur bersama di halaman sekolah','Buat jadwal piket menyiram','Pasang papan nama di setiap pohon'],w:'Pohon menyerap karbon dioksida dan membuat sekolah lebih teduh saat cuaca makin panas.'},
+  {id:'k_air',ic:'🌧️',n:'Biopori dan Tampungan Air Hujan',tag:'Siap hadapi dampak',t:['Bersama orang tua atau guru, buat lubang biopori di halaman','Isi lubangnya dengan sampah daun','Pasang wadah penampung air hujan'],w:'Air hujan lebih banyak meresap ke tanah, sehingga genangan berkurang dan cadangan air tersedia saat kemarau.'},
+  {id:'k_bersih',ic:'🏖️',n:'Aksi Bersih Pantai atau Sungai',tag:'Jaga alam',t:['Ikut bersih-bersih bersama komunitas atau keluarga','Selalu didampingi orang dewasa dan pakai sarung tangan','Pilah sampah yang terkumpul'],w:'Sungai dan pantai yang bersih membantu penyu, ikan, dan bekantan yang hidup di dekat air.'},
+  {id:'k_keluarga',ic:'🏠',n:'Kesepakatan Hijau Keluarga',tag:'Kurangi emisi',t:['Pilih 3 kebiasaan hemat energi bersama keluarga','Tempel daftar janji di kulkas','Periksa bersama setiap akhir pekan'],w:'Kebiasaan baik lebih mudah dijalankan kalau seluruh keluarga ikut.'},
+  {id:'k_suara',ic:'📣',n:'Kampanye dan Suarakan Ide',tag:'Ajak orang lain',t:['Buat poster atau video pendek tentang krisis iklim bersama teman','Ceritakan fakta BOOMIKOO di depan kelas','Tulis surat usulan ke kepala sekolah, misalnya tentang tempat isi ulang air minum'],w:'Anak-anak juga bisa menyampaikan ide kepada orang dewasa dan pengambil keputusan.'}
+];
+const AKSI = [...AKSI_IND, ...AKSI_KOL];
+
+const ACH = [
+  {id:'first',ic:'👣',n:'Langkah Pertama',d:'Mengunjungi wilayah pertama',t:()=>Object.keys(S.visited).length>=1},
+  {id:'east',ic:'🌅',n:'Penjelajah Timur',d:'Memulihkan Papua dan Maluku',t:()=>S.completed.papua&&S.completed.maluku},
+  {id:'sci',ic:'🔬',n:'Ilmuwan Cilik',d:'Membuka SUMBER & FAKTA di 3 wilayah',t:()=>Object.keys(S.sources).length>=3},
+  {id:'perfect',ic:'💯',n:'Tanpa Cela',d:'Menyelesaikan tantangan tanpa salah',t:()=>Object.keys(S.perfect).length>=1},
+  {id:'p500',ic:'🌿',n:'500 Eco Points',d:'Mengumpulkan 500 Eco Points',t:()=>S.points>=500},
+  {id:'gallery',ic:'📸',n:'Kolektor Galeri',d:'Membuka semua kartu flora-fauna',t:()=>REGIONS.every(r=>S.visited[r.id])},
+  {id:'aksi',ic:'✅',n:'Aksi Nyata',d:'Mencentang semua aksi individu dan kolaborasi',t:()=>AKSI.every(a=>S.aksi[a.id])},
+  {id:'all',ic:'🇮🇩',n:'Nusantara Lestari',d:'Memulihkan kedelapan wilayah',t:()=>REGIONS.every(r=>S.completed[r.id])}
+];
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const KEY='boomikoo_v1';
+function freshState(){return {points:0,visited:{},climate:{},completed:{},perfect:{},badges:[],ach:[],sources:{},aksi:{},boat:null,sound:true};}
+let S = freshState();
+try{ const raw=localStorage.getItem(KEY); if(raw){ S=Object.assign(freshState(),JSON.parse(raw)); } }catch(e){}
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+
+/* =========================================================
+   HELPERS
+   ========================================================= */
+const $=s=>document.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const PRAISE=['Tepat sekali!','Keren!','Jawaban jitu!','Mantap, Penjelajah!','Hebat!'];
+const OOPS=['Hampir!','Belum tepat, coba lagi!','Ups, coba lagi ya!'];
+let UID=0;
+const completedCount=()=>REGIONS.filter(r=>S.completed[r.id]).length;
+
+/* sound */
+let AC=null;
+function tone(freqs,dur=.12,type='sine'){ if(!S.sound) return; try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); freqs.forEach((f,i)=>{ const o=AC.createOscillator(),g=AC.createGain(); o.type=type; o.frequency.value=f; const t=AC.currentTime+i*dur; g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.18,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+dur*1.6); o.connect(g).connect(AC.destination); o.start(t); o.stop(t+dur*1.8); }); }catch(e){} }
+const good=()=>tone([660,880]);
+const bad=()=>tone([220,170],.14,'triangle');
+const win=()=>tone([523,659,784,1046],.13);
+
+/* fx */
+function sparkle(x,y,n=14,chars=['✨','🌿','⭐','💧','🍃']){ const fx=$('#fx'); for(let i=0;i<n;i++){ const s=document.createElement('span'); s.className='spark'; s.textContent=pick(chars); const a=Math.random()*Math.PI*2, d=60+Math.random()*90; s.style.left=x+'px'; s.style.top=y+'px'; s.style.setProperty('--dx',Math.cos(a)*d+'px'); s.style.setProperty('--dy',Math.sin(a)*d+'px'); fx.appendChild(s); setTimeout(()=>s.remove(),1100);} }
+function sparkleAt(el,n){ const r=el.getBoundingClientRect(); sparkle(r.left+r.width/2,r.top+r.height/2,n); }
+function toast(html){ const t=document.createElement('div'); t.className='toast'; t.innerHTML=html; $('#toasts').appendChild(t); setTimeout(()=>{t.style.transition='opacity .4s';t.style.opacity='0';setTimeout(()=>t.remove(),400);},3600); }
+function addPoints(n,why,el){ S.points+=n; save(); updateHUD(); const p=$('#hudPts'); p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop');
+  const fx=$('#fx'); const f=document.createElement('div'); f.className='floatpts'; f.textContent='+'+n;
+  const r=(el||p).getBoundingClientRect(); f.style.left=(r.left+r.width/2-20)+'px'; f.style.top=(r.top)+'px'; fx.appendChild(f); setTimeout(()=>f.remove(),1500);
+  if(why) toast(`🌿 <b>+${n} Eco Points</b> · ${why}`); checkAch(); }
+function giveBadge(id){ if(S.badges.includes(id)) return false; S.badges.push(id); save(); updateHUD(); const b=$('#hudBadge'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); toast(`🏅 Badge baru: <b>${BADGES[id].n}</b>`); return true; }
+function checkAch(){ ACH.forEach(a=>{ if(!S.ach.includes(a.id) && a.t()){ S.ach.push(a.id); save(); setTimeout(()=>toast(`${a.ic} Pencapaian: <b>${a.n}</b>`),400); } }); }
+
+/* =========================================================
+   ART: mascot, icons
+   ========================================================= */
+function mascot(cls=''){ return `<svg class="mascot ${cls}" viewBox="0 0 120 135" role="img" aria-label="Boomikoo, maskot bumi">
+ <g class="m-all">
+  <ellipse cx="60" cy="128" rx="30" ry="5" fill="rgba(0,0,0,.15)"/>
+  <g class="m-leaf"><path d="M60 34 V20" stroke="#2f7d32" stroke-width="4" stroke-linecap="round"/>
+   <path d="M60 22 C56 8 44 3 32 6 C38 16 48 22 60 22Z" fill="#5bc35b" stroke="#143047" stroke-width="2.5"/>
+   <path d="M60 22 C66 6 80 1 92 6 C84 18 72 23 60 22Z" fill="#9be05a" stroke="#143047" stroke-width="2.5"/></g>
+  <ellipse cx="24" cy="80" rx="9" ry="13" fill="#16b3a6" stroke="#143047" stroke-width="3" transform="rotate(25 24 80)"/>
+  <ellipse cx="96" cy="80" rx="9" ry="13" fill="#16b3a6" stroke="#143047" stroke-width="3" transform="rotate(-25 96 80)"/>
+  <ellipse cx="46" cy="118" rx="10" ry="6" fill="#ffc93c" stroke="#143047" stroke-width="3"/>
+  <ellipse cx="74" cy="118" rx="10" ry="6" fill="#ffc93c" stroke="#143047" stroke-width="3"/>
+  <circle cx="60" cy="76" r="40" fill="#2ec4e0" stroke="#143047" stroke-width="3.5"/>
+  <path d="M30 60 C38 48 52 52 50 62 C48 70 38 72 34 80 C28 76 26 66 30 60Z" fill="#7cc94f"/>
+  <path d="M72 44 C84 44 96 56 96 68 C88 66 82 60 74 62 C68 56 66 48 72 44Z" fill="#7cc94f"/>
+  <path d="M64 100 C72 94 86 96 88 102 C80 110 70 112 62 108Z" fill="#7cc94f"/>
+  <g class="m-eye"><ellipse cx="47" cy="74" rx="9" ry="11" fill="#fff" stroke="#143047" stroke-width="2.5"/><circle cx="49" cy="76" r="5.5" fill="#143047"/><circle cx="51" cy="73" r="2" fill="#fff"/></g>
+  <g class="m-eye"><ellipse cx="73" cy="74" rx="9" ry="11" fill="#fff" stroke="#143047" stroke-width="2.5"/><circle cx="75" cy="76" r="5.5" fill="#143047"/><circle cx="77" cy="73" r="2" fill="#fff"/></g>
+  <ellipse cx="38" cy="88" rx="6" ry="4" fill="#ff8fa3" opacity=".8"/><ellipse cx="82" cy="88" rx="6" ry="4" fill="#ff8fa3" opacity=".8"/>
+  <path d="M52 90 Q60 99 68 90" fill="#ff6f61" stroke="#143047" stroke-width="2.5" stroke-linecap="round"/>
+ </g></svg>`; }
+
+const SVGIC = {
+ tarsius:`<svg viewBox="0 0 64 64"><path d="M4 56 H60" stroke="#7a4f2a" stroke-width="5" stroke-linecap="round"/><ellipse cx="32" cy="44" rx="12" ry="13" fill="#b07a4a" stroke="#143047" stroke-width="2"/><ellipse cx="14" cy="12" rx="6" ry="8" fill="#c48a55" stroke="#143047" stroke-width="2"/><ellipse cx="50" cy="12" rx="6" ry="8" fill="#c48a55" stroke="#143047" stroke-width="2"/><circle cx="32" cy="26" r="17" fill="#c48a55" stroke="#143047" stroke-width="2"/><circle cx="24" cy="25" r="8.5" fill="#fff4cf" stroke="#143047" stroke-width="1.5"/><circle cx="40" cy="25" r="8.5" fill="#fff4cf" stroke="#143047" stroke-width="1.5"/><circle cx="24" cy="25" r="5.5" fill="#3b2414"/><circle cx="40" cy="25" r="5.5" fill="#3b2414"/><circle cx="26" cy="23" r="1.8" fill="#fff"/><circle cx="42" cy="23" r="1.8" fill="#fff"/><path d="M29 35 Q32 37 35 35" stroke="#143047" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M20 54 l-3 3 M24 55 l-1 4 M40 55 l1 4 M44 54 l3 3" stroke="#7a4f2a" stroke-width="2" stroke-linecap="round"/></svg>`,
+ cenderawasih:`<svg viewBox="0 0 64 64"><path d="M30 40 C20 50 14 58 4 60 M32 42 C28 54 26 60 20 63" stroke="#ff4d4d" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M34 42 C40 56 50 58 60 56" stroke="#143047" stroke-width="1.5" fill="none"/><ellipse cx="34" cy="32" rx="13" ry="10" fill="#e8402f" stroke="#143047" stroke-width="2"/><path d="M26 28 C30 20 40 22 42 30 C38 34 30 34 26 28Z" fill="#a8243a"/><circle cx="44" cy="20" r="8" fill="#ffd23f" stroke="#143047" stroke-width="2"/><path d="M38 16 C40 18 42 18 44 17" stroke="#1f8a5b" stroke-width="3" fill="none"/><circle cx="46" cy="19" r="1.8" fill="#143047"/><path d="M51 20 L58 22 L51 24Z" fill="#cfe4ff" stroke="#143047" stroke-width="1.5"/></svg>`,
+ jalak:`<svg viewBox="0 0 64 64"><path d="M6 54 H58" stroke="#7a4f2a" stroke-width="4" stroke-linecap="round"/><path d="M14 40 C6 42 4 48 6 50 C12 48 16 46 20 44Z" fill="#fff" stroke="#143047" stroke-width="2"/><ellipse cx="30" cy="38" rx="15" ry="12" fill="#fff" stroke="#143047" stroke-width="2"/><path d="M18 36 C14 42 16 46 22 46" fill="#143047"/><circle cx="42" cy="24" r="10" fill="#fff" stroke="#143047" stroke-width="2"/><path d="M38 14 C36 8 40 6 42 10 C42 6 46 6 45 12" fill="#fff" stroke="#143047" stroke-width="1.8"/><ellipse cx="45" cy="23" rx="5" ry="4" fill="#2b7bd8"/><circle cx="45.5" cy="23" r="1.8" fill="#143047"/><path d="M51 25 L59 27 L51 29Z" fill="#e8c95a" stroke="#143047" stroke-width="1.5"/><path d="M28 50 V54 M34 50 V54" stroke="#6b7c8a" stroke-width="2"/></svg>`,
+ rafflesia:`<svg viewBox="0 0 64 64"><g stroke="#143047" stroke-width="2">${[0,72,144,216,288].map(a=>`<ellipse cx="32" cy="14" rx="12" ry="12" fill="#c0392b" transform="rotate(${a} 32 32)"/>`).join('')}</g>${[0,72,144,216,288].map(a=>`<g transform="rotate(${a} 32 32)"><circle cx="28" cy="10" r="2.2" fill="#ffe6d0"/><circle cx="36" cy="13" r="1.8" fill="#ffe6d0"/><circle cx="31" cy="17" r="1.6" fill="#ffe6d0"/></g>`).join('')}<circle cx="32" cy="32" r="12" fill="#8e1f17" stroke="#143047" stroke-width="2"/><circle cx="32" cy="32" r="7" fill="#3d0d08"/></svg>`,
+ rangkong:`<svg viewBox="0 0 64 64"><path d="M14 40 C4 46 2 56 4 62 L14 60 C14 54 16 48 20 44Z" fill="#fff" stroke="#143047" stroke-width="2"/><path d="M6 56 L13 55" stroke="#143047" stroke-width="3"/><ellipse cx="26" cy="36" rx="14" ry="11" fill="#3b2a1e" stroke="#143047" stroke-width="2"/><circle cx="38" cy="24" r="8" fill="#b5473a" stroke="#143047" stroke-width="2"/><path d="M40 14 C48 12 54 14 56 20 L44 22Z" fill="#f2b632" stroke="#143047" stroke-width="2"/><path d="M44 22 L62 30 L44 28Z" fill="#f6d36b" stroke="#143047" stroke-width="2"/><circle cx="38" cy="22" r="1.8" fill="#143047"/><path d="M24 46 V54 M30 46 V54" stroke="#6b7c8a" stroke-width="2"/></svg>`,
+ dugong:`<svg viewBox="0 0 64 64"><path d="M6 36 C10 24 34 20 48 30 C52 32 56 30 60 26 C60 34 58 40 52 40 C40 46 18 48 6 36Z" fill="#9aa9b5" stroke="#143047" stroke-width="2"/><path d="M50 38 L58 46 L46 42Z" fill="#9aa9b5" stroke="#143047" stroke-width="2"/><circle cx="14" cy="32" r="1.8" fill="#143047"/><path d="M24 40 L22 47 L30 42" fill="#8796a2" stroke="#143047" stroke-width="1.8"/><path d="M4 50 Q20 46 34 54 Q46 58 60 52" stroke="#1f8a5b" stroke-width="3" fill="none"/></svg>`
+};
+const EMO = {penyu:'🐢',karang:'🪸',nuri:'🦜',mangrove:'🌿',anoa:'🐃',beringin:'🌳',komodo:'🦎',lontar:'🌴',rusa:'🦌',badak:'🦏',elang:'🦅',jati:'🍂',orangutan:'🦧',harimau:'🐅',bekantan:'🐒'};
+const icon=k=>SVGIC[k]||`<span aria-hidden="true">${EMO[k]||'🌿'}</span>`;
+function svgIcon(k,x,y,s){ if(SVGIC[k]){ return `<svg x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}" viewBox="0 0 64 64">${SVGIC[k].replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'')}</svg>`; } return `<text x="${x}" y="${y}" font-size="${s*0.8}" text-anchor="middle" dominant-baseline="central">${EMO[k]}</text>`; }
+
+/* =========================================================
+   MAP
+   ========================================================= */
+const PX=(lon,lat)=>[(lon-94.5)*21.5,(6.5-lat)*23];
+function smooth(pts,closed=true){ const p=pts.map(([a,b])=>PX(a,b)); const n=p.length; const g=i=>closed?p[(i+n)%n]:p[Math.max(0,Math.min(n-1,i))];
+  let d=`M${p[0][0].toFixed(1)},${p[0][1].toFixed(1)}`; const last=closed?n:n-1;
+  for(let i=0;i<last;i++){ const p0=g(i-1),p1=g(i),p2=g(i+1),p3=g(i+2);
+    const c1=[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6], c2=[p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6];
+    d+=` C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`; }
+  return d+(closed?'Z':''); }
+const LAND = {
+ sumatra:[[[95.3,5.6],[97.5,5.2],[98.7,3.9],[100.3,2.4],[101.4,1.9],[103.0,1.0],[103.8,0.2],[104.4,-1.0],[105.0,-2.0],[106.0,-3.0],[105.8,-4.2],[105.9,-5.8],[104.6,-5.9],[103.5,-4.9],[102.3,-3.9],[101.0,-2.4],[100.3,-1.0],[99.3,0.4],[98.6,1.6],[97.6,2.6],[96.4,3.8],[95.2,5.0]],
+   [[105.2,-1.6],[106.0,-1.8],[106.8,-2.9],[106.2,-3.0],[105.6,-2.3]],[[107.6,-2.6],[108.3,-2.7],[108.2,-3.2],[107.6,-3.1]]],
+ jawa:[[[105.2,-6.8],[106.1,-6.0],[106.9,-6.1],[108.3,-6.3],[108.7,-6.8],[110.4,-6.9],[111.2,-6.6],[112.6,-6.9],[112.8,-7.6],[114.4,-7.8],[114.4,-8.6],[113.0,-8.3],[111.5,-8.3],[110.3,-8.1],[108.5,-7.8],[107.0,-7.5],[106.4,-7.4],[105.5,-6.9]],
+   [[112.7,-6.95],[113.6,-6.9],[114.1,-7.1],[113.2,-7.2],[112.7,-7.1]]],
+ kalimantan:[[[109.0,1.5],[109.6,2.0],[110.5,1.2],[112.0,1.5],[113.5,1.5],[114.6,1.6],[115.5,3.0],[115.7,4.2],[117.6,4.2],[117.8,2.0],[118.9,1.0],[117.6,0.5],[117.5,-0.8],[116.8,-2.0],[116.3,-3.8],[114.5,-4.0],[113.0,-3.2],[111.6,-3.0],[110.2,-2.9],[110.0,-1.2],[109.0,-0.6]]],
+ bali:[[[114.45,-8.15],[115.0,-8.05],[115.7,-8.35],[115.25,-8.8],[114.6,-8.45]]],
+ nusatenggara:[[[116.05,-8.3],[116.6,-8.25],[116.7,-8.8],[116.1,-8.9]],[[116.8,-8.5],[117.6,-8.15],[118.2,-8.6],[119.0,-8.3],[119.1,-8.75],[118.0,-8.9],[117.1,-9.0]],
+   [[119.35,-8.45],[119.65,-8.5],[119.55,-8.8],[119.38,-8.72]],[[119.8,-8.5],[120.8,-8.3],[122.0,-8.5],[123.0,-8.2],[122.9,-8.6],[121.5,-8.8],[120.3,-8.85]],
+   [[119.0,-9.6],[120.2,-9.35],[120.85,-10.1],[119.9,-10.3],[119.1,-9.9]],[[123.5,-10.2],[124.4,-9.5],[125.1,-9.1],[125.1,-9.6],[124.4,-10.1],[123.8,-10.4]]],
+ sulawesi:[[[119.4,-5.5],[118.8,-3.0],[119.5,-1.0],[119.8,0.6],[120.8,1.3],[122.5,1.0],[124.0,0.9],[125.2,1.6],[124.3,0.4],[122.5,0.5],[121.0,0.4],[120.3,-0.6],[121.5,-0.8],[122.8,-0.8],[123.4,-1.0],[122.2,-1.5],[121.3,-1.8],[122.0,-3.0],[123.2,-4.4],[122.8,-5.4],[121.6,-4.6],[121.0,-3.2],[120.5,-2.8],[120.3,-4.0],[120.4,-5.6]]],
+ maluku:[[[127.5,1.9],[128.0,2.3],[128.2,1.0],[128.8,0.7],[128.2,0.3],[128.9,-0.3],[128.2,-0.7],[127.8,0.4],[127.5,-0.4],[127.3,0.8]],
+   [[128.0,-2.8],[129.5,-2.8],[130.8,-3.1],[130.6,-3.6],[128.4,-3.6]],[[126.0,-3.1],[127.2,-3.2],[127.0,-3.8],[126.0,-3.7]],
+   [[127.4,-1.4],[128.0,-1.4],[127.9,-1.7],[127.4,-1.65]],[[134.2,-5.4],[134.8,-5.6],[134.7,-6.7],[134.2,-6.6]],[[131.0,-7.3],[131.7,-7.1],[131.5,-8.1],[131.0,-8.0]]],
+ papua:[[[131.0,-1.2],[131.6,-0.8],[132.5,-0.4],[133.6,-0.7],[134.1,-1.0],[134.2,-2.3],[134.8,-3.2],[135.5,-3.3],[136.2,-2.3],[137.2,-1.5],[138.5,-1.7],[139.6,-2.3],[140.7,-2.5],[141.8,-2.6],[141.8,-9.2],[140.6,-8.6],[139.4,-8.1],[138.4,-8.4],[137.9,-7.2],[138.6,-6.8],[137.8,-5.3],[136.4,-4.6],[135.2,-4.4],[134.2,-3.9],[133.7,-3.6],[133.0,-4.1],[132.4,-3.9],[132.0,-2.9],[133.0,-2.5],[132.2,-2.2],[131.3,-1.6]],
+   [[130.4,-0.1],[131.2,-0.15],[131.2,-0.45],[130.5,-0.45]],[[129.7,-1.85],[130.5,-1.85],[130.4,-2.1],[129.8,-2.05]],[[135.8,-0.9],[136.3,-0.9],[136.2,-1.2],[135.8,-1.15]]]
+};
+const DECO = [
+ [[109.6,2.0],[111.2,2.3],[113.0,3.2],[114.5,4.6],[115.5,5.3],[116.5,6.9],[117.7,6.4],[119.2,5.2],[118.0,4.3],[117.6,4.2],[115.7,4.2],[115.5,3.0],[114.6,1.6],[113.5,1.5],[112.0,1.5],[110.5,1.2]],
+ [[100.2,6.5],[101.5,6.5],[102.5,6.0],[103.4,4.5],[103.5,2.8],[104.3,1.4],[103.5,1.3],[102.0,2.3],[101.0,3.5],[100.4,4.8]],
+ [[125.1,-9.1],[125.6,-8.6],[127.0,-8.4],[126.3,-8.9],[125.1,-9.6]]
+];
+function routeD(){ return smooth(REGIONS.map(r=>r.node),false); }
+
+function buildMap(mode){ // mode: 'play' | 'home' | 'final'
+  const u='m'+(++UID); const out=[];
+  out.push(`<svg viewBox="0 0 1010 414" role="${mode==='play'?'group':'img'}" aria-label="Peta ilustrasi Indonesia dengan tujuh wilayah petualangan">`);
+  out.push(`<defs><radialGradient id="${u}g" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#6fd3f5"/><stop offset="1" stop-color="#2493cc"/></radialGradient>
+   <filter id="${u}s" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="4" stdDeviation="0" flood-color="#143047" flood-opacity=".35"/></filter></defs>`);
+  out.push(`<rect width="1010" height="414" fill="url(#${u}g)"/>`);
+  // wavelets
+  const wv=[[60,330],[200,380],[330,40],[470,320],[620,60],[760,350],[900,40],[560,390],[90,120],[850,250]];
+  wv.forEach(([x,y])=>out.push(`<path class="wavelet" d="M${x} ${y} q8 -6 16 0 t16 0"/>`));
+  // compass
+  out.push(`<g transform="translate(60 360)"><circle r="26" fill="#fffaf0" stroke="#143047" stroke-width="3"/><path d="M0 -20 L6 0 L0 20 L-6 0Z" fill="#ff7b5c" stroke="#143047" stroke-width="2"/><path d="M-20 0 L0 -5 L20 0 L0 5Z" fill="#fff" stroke="#143047" stroke-width="2"/><text y="-30" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="14" fill="#143047">U</text></g>`);
+  // deco land
+  DECO.forEach(p=>out.push(`<path d="${smooth(p)}" fill="#d9ecb8" stroke="#fff" stroke-width="2" opacity=".9"/>`));
+  // route
+  if(mode!=='home') out.push(`<path class="route" d="${routeD()}"/>`);
+  else out.push(`<path class="route" d="${routeD()}" style="opacity:.7"/>`);
+  // regions
+  REGIONS.forEach(r=>{
+    const done=!!S.completed[r.id];
+    const fill = mode==='final' ? (done?r.color:'#b9c9b0') : r.color;
+    const attrs = mode==='play' ? `tabindex="0" role="button" aria-label="Wilayah ${r.name}${done?', sudah pulih':''}" data-id="${r.id}"` : '';
+    out.push(`<g class="${mode==='play'?'region':''}" ${attrs} filter="url(#${u}s)">`);
+    LAND[r.id].forEach(p=>out.push(`<path class="land" d="${smooth(p)}" fill="${fill}" stroke="#fff" stroke-width="2.5"/>`));
+    if(r.id==='bali'&&mode==='play'){ const c=PX(115.1,-8.4); out.push(`<circle cx="${c[0]}" cy="${c[1]}" r="20" fill="transparent"/>`); }
+    out.push(`</g>`);
+  });
+  // icons
+  REGIONS.forEach(r=>{ r.mapIcons.forEach(([k,lo,la])=>{ const [x,y]=PX(lo,la); out.push(`<g class="mapicon"><circle cx="${x}" cy="${y}" r="17" fill="#fffaf0" stroke="#143047" stroke-width="2.5"/>${svgIcon(k,x,y,26)}</g>`); }); });
+  // labels
+  if(mode!=='home') REGIONS.forEach(r=>{ const [x,y]=PX(...r.label); const w=r.name.length*9+40; const done=!!S.completed[r.id];
+    out.push(`<g class="rlabel" ${mode==='play'?`data-id="${r.id}"`:''} transform="translate(${x} ${y})"><rect x="${-w/2}" y="-15" width="${w}" height="30" rx="15" fill="${done?'#c9f5b0':'#fffaf0'}" stroke="#143047" stroke-width="2.5"/><text text-anchor="middle" dy="6" font-family="Baloo 2" font-weight="800" font-size="16" fill="#143047">${done?'✔ ':''}${r.name}</text></g>`); });
+  // flags
+  if(mode!=='home') REGIONS.forEach(r=>{ if(!S.completed[r.id]) return; const [x,y]=PX(...r.node); out.push(`<g class="flag" transform="translate(${x+8} ${y-30})"><path d="M0 0 V30" stroke="#143047" stroke-width="3"/><path d="M0 0 L20 6 L0 13Z" fill="#22a45d" stroke="#143047" stroke-width="2"/></g>`); });
+  // ship
+  if(mode==='play'){ const at=S.boat&&RID[S.boat]?RID[S.boat].node:[140.6,-10.0]; const [x,y]=PX(...at);
+    out.push(`<g class="ship" id="ship" style="transform:translate(${x}px,${y}px)"><g class="ship-in"><ellipse cx="0" cy="4" rx="20" ry="5" fill="rgba(0,0,0,.18)"/><text x="0" y="-8" font-size="34" text-anchor="middle" dominant-baseline="central">⛵</text></g></g>`); }
+  out.push(`</svg>`);
+  return out.join('');
+}
+
+function renderMap(){
+  $('#mapBox').innerHTML=buildMap('play');
+  $$('#mapBox [data-id]').forEach(g=>{ g.addEventListener('click',()=>regionPopup(g.dataset.id)); g.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); regionPopup(g.dataset.id);} }); });
+  $('#regionChips').innerHTML=REGIONS.map((r,i)=>`<button class="rchip ${S.completed[r.id]?'done':''}" data-id="${r.id}"><i style="background:${r.color}"></i>${i+1}. ${r.name} ${S.completed[r.id]?'✔':S.visited[r.id]?'👀':''}</button>`).join('');
+  $$('#regionChips .rchip').forEach(b=>b.onclick=()=>regionPopup(b.dataset.id));
+  const c=completedCount();
+  const tip = c===0 ? 'Mulailah dari mana saja! Rute klasik dimulai dari Papua di timur.' : c<REGIONS.length ? `Kerja bagus! ${c} dari ${REGIONS.length} wilayah sudah pulih. Wilayah mana lagi yang mau kamu bantu?` : 'Semua wilayah pulih! Kunjungi halaman Nusantara Lestari 🏆';
+  $('#mapTip').innerHTML=mascot()+`<span>${tip}</span>`;
+}
+function moveShip(id){ const s=$('#ship'); if(!s) return; const [x,y]=PX(...RID[id].node); s.style.transform=`translate(${x}px,${y}px)`; }
+
+function regionPopup(id){ const r=RID[id]; const st=S.completed[id]?['st-done','✔ Ekosistem sudah pulih']:S.visited[id]?['st-seen','👀 Sudah dikunjungi']:['st-new','✨ Belum dijelajahi'];
+  moveShip(id); S.boat=id; save();
+  openModal(`<div class="m-head" style="background:linear-gradient(135deg,${r.color}33,#fffaf0)">
+   <span class="status-pill ${st[0]}">${st[1]}</span>
+   <h3 style="margin-top:8px">${r.name}</h3><p style="font-weight:800;color:var(--ink-soft)">📍 ${r.landmark}</p>
+   <div class="m-icons">${r.species.map(s=>`<div class="ic" title="${s.n}">${icon(s.k)}</div>`).join('')}</div></div>
+   <div class="m-body"><p style="font-size:1.08rem;font-weight:700">${r.teaser}</p>
+   <p>Tantangan di sini: <b>${r.game.title}</b></p>
+   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-go btn-big" id="goEx">🧭 ${S.visited[id]?'Jelajahi lagi':'Mulai eksplorasi'}</button><button class="btn btn-ghost" data-close>Tutup</button></div></div>`);
+  $('#goEx').onclick=()=>{ closeModal(); openRegion(id); };
+}
+
+/* =========================================================
+   MODAL
+   ========================================================= */
+let lastFocus=null;
+function openModal(html){ lastFocus=document.activeElement; const m=$('#modal'); m.innerHTML=`<button class="modal-x" data-close aria-label="Tutup">✕</button>`+html; $('#modalBg').classList.add('open'); $$('[data-close]',m).forEach(b=>b.onclick=closeModal); setTimeout(()=>{ const f=m.querySelector('.btn')||m.querySelector('.modal-x'); f&&f.focus(); },50); }
+function closeModal(){ $('#modalBg').classList.remove('open'); lastFocus&&lastFocus.focus&&lastFocus.focus(); }
+$('#modalBg').addEventListener('click',e=>{ if(e.target.id==='modalBg') closeModal(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && $('#modalBg').classList.contains('open')) closeModal(); });
+
+function meetBoomikoo(){ openModal(`<div class="m-head" style="display:flex;gap:16px;align-items:center;background:linear-gradient(135deg,#c9f0ff,#fffaf0)"><div style="width:120px;flex:none">${mascot()}</div><div><h3>Halo, aku Boomikoo!</h3><p style="font-weight:800;color:var(--ink-soft)">Penjaga kecil bumi Nusantara</p></div></div>
+ <div class="m-body"><p>Namaku berasal dari kata <b>Bumi</b>. Aku tumbuh dari biji pohon tua di hutan Nusantara. Tunas di kepalaku ikut layu kalau bumi sedih, dan mekar kalau kita menjaganya!</p>
+ <p>Tugasku: mengajak penjelajah sepertimu berlayar dari Papua sampai Sumatra untuk mengenal flora dan fauna, memahami perubahan iklim, dan membantu memulihkan rumah mereka.</p>
+ <div class="note"><b>Cara bermain</b><ol style="margin:6px 0 0;padding-left:20px;display:grid;gap:4px"><li>Pilih wilayah mana saja di peta. Tidak ada level yang terkunci!</li><li>Kenali flora-fauna dan cerita iklimnya.</li><li>Mainkan tantangan untuk memulihkan ekosistem.</li><li>Kumpulkan Eco Points, badge, dan kartu galeri.</li></ol></div>
+ <p>Satu pesan penting dariku: tidak semua masalah satwa disebabkan perubahan iklim. Ada juga perburuan, hilangnya hutan, dan sampah. Kita akan belajar membedakannya bersama!</p>
+ <div><button class="btn btn-go" id="meetGo">🧭 Ayo berangkat!</button></div></div>`); $('#meetGo').onclick=()=>{closeModal();show('map');}; }
+
+function openSources(id){ const r=RID[id]; if(!S.sources[id]){ S.sources[id]=true; save(); addPoints(5,'Membaca sumber ilmiah'); }
+  openModal(`<div class="m-head"><h3>📚 Sumber &amp; Fakta: ${r.name}</h3><p style="font-weight:700;color:var(--ink-soft);margin-top:6px">Ilmuwan selalu memeriksa sumbernya. Kamu juga bisa!</p></div>
+  <div class="m-body"><div class="vs"><div class="clim"><h4>🌡️ Pengaruh perubahan iklim</h4><ul>${r.threats.climate.map(t=>`<li>${t}</li>`).join('')}</ul></div><div class="oth"><h4>🧭 Ancaman lain (bukan iklim)</h4><ul>${r.threats.other.map(t=>`<li>${t}</li>`).join('')}</ul></div></div>
+  <div><h4 style="font-size:1.15rem;margin-bottom:8px">Fakta kunci</h4><ul class="src-list">${r.climate.facts.map(f=>`<li><b>${f[0]}.</b> ${f[1]} <i>(${f[2]})</i></li>`).join('')}${r.species.filter(s=>s.s!=='ECO').map(s=>`<li><b>${s.n}</b> (<i>${s.l}</i>): status ${STATUS[s.s]}</li>`).join('')}</ul></div>
+  <div><h4 style="font-size:1.15rem;margin-bottom:8px">Referensi</h4><ul class="src-list">${r.sources.map(s=>`<li><a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a></li>`).join('')}</ul></div>
+  <p style="font-size:.85rem;color:var(--ink-soft);font-weight:700">Status konservasi mengikuti Daftar Merah IUCN. Angka populasi adalah perkiraan terbaru yang dilaporkan sumber di atas dan bisa berubah.</p></div>`); }
+
+/* =========================================================
+   SCENES (healthy vs stressed)
+   ========================================================= */
+const T=(x,y,ch,s,cls='')=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" dominant-baseline="central" class="${cls}">${ch}</text>`;
+function tree(x,y,s,c,c2,trunk='#7a4f2a'){ return `<rect x="${x-3*s}" y="${y-22*s}" width="${6*s}" height="${22*s}" fill="${trunk}"/><circle cx="${x}" cy="${y-30*s}" r="${16*s}" fill="${c}"/><circle cx="${x-11*s}" cy="${y-22*s}" r="${11*s}" fill="${c2}"/><circle cx="${x+11*s}" cy="${y-22*s}" r="${11*s}" fill="${c2}"/>`; }
+function palm(x,y,s,c){ let p=`<path d="M${x} ${y} q${4*s} ${-30*s} ${-2*s} ${-62*s}" stroke="#8a5a2b" stroke-width="${6*s}" fill="none" stroke-linecap="round"/>`; const tx=x-2*s, ty=y-62*s; for(let a=-150;a<=-30;a+=24){ const r=a*Math.PI/180; p+=`<ellipse cx="${tx+Math.cos(r)*16*s}" cy="${ty+Math.sin(r)*12*s+6*s}" rx="${15*s}" ry="${5*s}" fill="${c}" transform="rotate(${a+90} ${tx+Math.cos(r)*16*s} ${ty+Math.sin(r)*12*s+6*s})"/>`; } return p; }
+function mangrove(x,y,s,c){ return `<path d="M${x-14*s} ${y} q${4*s} ${-14*s} ${14*s} ${-18*s} q${10*s} ${4*s} ${14*s} ${18*s} M${x-6*s} ${y} q${2*s} ${-10*s} ${6*s} ${-18*s} q${4*s} ${8*s} ${6*s} ${18*s}" stroke="#6b4423" stroke-width="${3*s}" fill="none"/><ellipse cx="${x}" cy="${y-26*s}" rx="${20*s}" ry="${13*s}" fill="${c}"/><ellipse cx="${x-10*s}" cy="${y-32*s}" rx="${11*s}" ry="${9*s}" fill="${c}"/>`; }
+function coral(x,y,col,kind){ if(kind===0) return `<path d="M${x} ${y} v-30 M${x} ${y-14} l-12 -14 M${x} ${y-20} l12 -16 M${x-12} ${y-28} v-8 M${x+12} ${y-36} v-6" stroke="${col}" stroke-width="7" stroke-linecap="round" fill="none"/>`;
+  if(kind===1) return `<ellipse cx="${x}" cy="${y-12}" rx="22" ry="14" fill="${col}"/><path d="M${x-14} ${y-14} q7 -6 14 0 t14 0" stroke="rgba(0,0,0,.18)" stroke-width="2" fill="none"/>`;
+  return `<path d="M${x-18} ${y} q-4 -26 6 -40 q4 18 12 0 q6 24 14 4 q6 18 4 36Z" fill="${col}"/>`; }
+function scene(type,h){
+  const u='s'+(++UID); const P=[]; const haze = (type==='rainforest'||type==='peat')&&!h;
+  const top = haze?'#d4936a':h?'#7fd0ff':'#ffb36b', bot = haze?'#f2cfa5':h?'#e4f7ff':'#ffe4bf';
+  P.push(`<defs><linearGradient id="${u}k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bot}"/></linearGradient>
+  <linearGradient id="${u}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${h?'#3cc0ec':'#6bb8cc'}"/><stop offset="1" stop-color="${h?'#0b6aa6':'#2d6f8a'}"/></linearGradient></defs>`);
+  P.push(`<rect width="600" height="300" fill="url(#${u}k)"/>`);
+  P.push(h?`<circle cx="530" cy="48" r="24" fill="#ffd84d"/><circle cx="530" cy="48" r="34" fill="#ffd84d" opacity=".25"/>`:`<circle cx="530" cy="52" r="62" fill="#ff8c3a" opacity=".25"/><circle cx="530" cy="52" r="38" fill="#ff8c3a"/>`);
+  if(h && type!=='reef') P.push(`<g opacity=".95"><ellipse cx="120" cy="50" rx="40" ry="14" fill="#fff"/><ellipse cx="140" cy="40" rx="24" ry="14" fill="#fff"/><ellipse cx="340" cy="38" rx="34" ry="11" fill="#fff"/></g>`);
+  const lbl=(t)=>P.push(`<g><rect x="12" y="${type==='reef'?248:12}" width="${t.length*8.2+24}" height="30" rx="15" fill="rgba(255,255,255,.92)" stroke="#143047" stroke-width="2"/><text x="24" y="${type==='reef'?268:32}" font-family="Nunito" font-weight="900" font-size="14" fill="#c4452a">${t}</text></g>`);
+  if(type==='reef'){
+    P.push(`<rect y="34" width="600" height="266" fill="url(#${u}w)"/><path d="M0 34 q25 -8 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0" fill="url(#${u}w)"/>`);
+    if(h) P.push(`<polygon points="120,34 160,34 90,300 40,300" fill="#fff" opacity=".08"/><polygon points="330,34 360,34 300,300 250,300" fill="#fff" opacity=".08"/>`);
+    P.push(`<path d="M0 262 Q150 240 300 258 T600 252 V300 H0Z" fill="#f3dfa6"/>`);
+    const cols=h?['#ff6f91','#ffb347','#b07cf5','#ff8a5b','#f472b6','#ffd23f','#5ee0c5']:['#f6f1e7','#efe9dc','#f8f4ec','#ece5d8','#f4efe6','#f9f6f0','#e9e2d4'];
+    [[60,264,0],[130,262,1],[200,260,2],[280,262,0],[360,260,1],[440,262,2],[520,258,0],[575,262,1]].forEach(([x,y,k],i)=>P.push(coral(x,y,cols[i%cols.length],k)));
+    if(h){ P.push(`<g class="swim">${T(140,140,'🐠',30)}${T(220,190,'🐟',26)}${T(400,110,'🐠',28)}</g><g class="swim" style="animation-delay:-3s">${T(480,180,'🐡',28)}${T(300,210,'🐠',24)}${T(90,200,'🐟',22)}</g>${T(380,80,'🐢',46,'bobs')}`); }
+    else { P.push(`${T(470,170,'🐟',22)}`); lbl('🌡️ Gelombang panas laut!'); }
+  }
+  if(type==='island'){
+    const lv=h?190:166;
+    P.push(`<path d="M90 ${h?200:200} Q300 40 510 200 Z" fill="${h?'#58b84a':'#7fae4e'}"/><path d="M70 205 Q300 150 530 205 V215 H70Z" fill="#f3dfa6"/>`);
+    P.push(tree(300,120,1.1,h?'#2e9e5b':'#5a9a4a',h?'#3fb86a':'#6aa955'));
+    P.push(palm(230,150,1,h?'#3fb86a':'#7aa055')); P.push(palm(380,150,.9,h?'#3fb86a':'#7aa055'));
+    const mx=h?[110,150,190,410,450,490]:[150,450];
+    mx.forEach(x=>P.push(mangrove(x,lv+16,1,h?'#2f8a4a':'#557c45')));
+    P.push(`<rect y="${lv}" width="600" height="${300-lv}" fill="url(#${u}w)" opacity=".93"/><path d="M0 ${lv} q20 -6 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" fill="url(#${u}w)" opacity=".93"/>`);
+    P.push(`<g transform="translate(470 ${lv-40})"><rect x="-22" y="0" width="44" height="26" fill="#d98c5f" stroke="#143047" stroke-width="2"/><path d="M-28 0 L0 -18 L28 0Z" fill="#c4452a" stroke="#143047" stroke-width="2"/><path d="M-16 26 v${h?30:20} M16 26 v${h?30:20}" stroke="#6b4423" stroke-width="4"/></g>`);
+    P.push(T(300,70,'🦜',30,'bobs'));
+    if(h) P.push(`<g class="swim">${T(160,250,'🐟',22)}${T(400,262,'🐠',22)}</g>`); else lbl('🌊 Air laut naik, pantai terkikis');
+  }
+  if(type==='forest'){
+    P.push(`<path d="M0 170 Q120 110 260 160 T600 140 V300 H0Z" fill="${h?'#3a9a55':'#8c9a4a'}"/><path d="M0 220 Q160 170 320 210 T600 200 V300 H0Z" fill="${h?'#4fb062':'#a69a55'}"/>`);
+    const xs=[40,90,140,190,240,290,340,390,440,490,540,580];
+    xs.forEach((x,i)=>{ if(!h && i%2===1){ P.push(`<rect x="${x-6}" y="${232}" width="12" height="14" fill="#8a5a2b"/><ellipse cx="${x}" cy="${232}" rx="7" ry="3" fill="#c9a06b"/>`); } else P.push(tree(x,250-(i%3)*6,1.15,h?'#1f7a43':'#9a9a3a',h?'#2e9e5b':'#b0a24a')); });
+    if(h){ P.push(`<g opacity=".8"><ellipse cx="200" cy="60" rx="46" ry="16" fill="#cfd8e3"/>${[180,195,210,225].map(x=>`<path d="M${x} 78 l-4 12" stroke="#5aa9e6" stroke-width="3" stroke-linecap="round"/>`).join('')}</g>`); P.push(T(150,270,'🐃',40)); P.push(svgIcon('tarsius',392,200,46)); }
+    else { P.push(`<g><ellipse cx="110" cy="60" rx="60" ry="20" fill="#5b6675"/>${[80,95,110,125,140].map(x=>`<path d="M${x} 82 l-6 22" stroke="#3d7fbf" stroke-width="4" stroke-linecap="round"/>`).join('')}</g><path d="M380 285 l20 -10 l-6 -8 l18 -6 M450 290 l10 -14 l12 4" stroke="#6b4c2a" stroke-width="3" fill="none"/>`); P.push(T(470,250,'🚜',40)); lbl('🌧️ Hujan tak menentu + hutan dibuka'); }
+  }
+  if(type==='savanna'){
+    P.push(`<path d="M0 160 Q140 100 300 150 T600 130 V300 H0Z" fill="${h?'#a9c95a':'#d6a55a'}"/><path d="M0 210 Q180 170 340 205 T600 190 V300 H0Z" fill="${h?'#c9cf6a':'#e2b96e'}"/>`);
+    P.push(`<path d="M540 300 Q560 ${h?236:220} 600 ${h?232:214} V300Z" fill="url(#${u}w)"/>`);
+    [[80,240,1.1],[430,225,1],[505,250,1.15]].forEach(([x,y,s])=>P.push(palm(x,y,s,h?'#4aa24a':'#a39046')));
+    if(h){ P.push(`<ellipse cx="290" cy="262" rx="92" ry="18" fill="#3fa9dd" stroke="#2a7fae" stroke-width="3"/>`); P.push(T(330,232,'🦌',40)); P.push(T(190,262,'🦎',46)); }
+    else { P.push(`<ellipse cx="290" cy="264" rx="40" ry="8" fill="#8a6a45"/><path d="M262 264 l10 -4 l8 6 l10 -5 M296 266 l8 -5 l10 4" stroke="#5a4028" stroke-width="2" fill="none"/>`); P.push(T(560,170,'🦌',28)); P.push(T(190,262,'🦎',40)); lbl('☀️ Kemarau panjang, kubangan kering'); }
+  }
+  if(type==='beach'){
+    const sea=h?170:194;
+    P.push(`<rect y="100" width="600" height="${sea-100}" fill="url(#${u}w)"/><path d="M0 ${sea} q20 -6 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" fill="#fff" opacity=".7"/><rect y="${sea+4}" width="600" height="${296-sea}" fill="#f3dfa6"/>`);
+    P.push(`<path d="M0 100 Q120 60 220 100Z" fill="#6fae6a"/>`);
+    P.push(coral(330,130,h?'#ff6f91':'#f6f1e7',1)); P.push(coral(400,134,h?'#ffb347':'#efe9dc',0)); P.push(coral(470,132,h?'#b07cf5':'#f4efe6',2));
+    P.push(palm(70,sea+60,1.1,'#3fa25a'));
+    if(h){ P.push(svgIcon('jalak',90,sea-34,44)); P.push(T(300,250,'🐢',28,'bobs')); P.push(T(360,262,'🐢',24,'bobs')); P.push(T(250,240,'🐚',22)); }
+    else { P.push(T(240,240,'🧴',26)+T(320,262,'🛍️',28)+T(400,236,'🥤',26)+T(480,270,'🥫',24)+T(190,272,'🩴',24)); P.push(T(540,250,'🐢',24)); lbl('🌡️ Karang memutih, sampah menumpuk'); }
+  }
+  if(type==='teak'){
+    P.push(`<path d="M0 150 Q160 100 320 140 T600 120 V300 H0Z" fill="${h?'#6fae4a':'#b9a65a'}"/><rect y="200" width="600" height="100" fill="${h?'#7bbd52':'#d9c278'}"/>`);
+    if(h){ for(let x=30;x<=580;x+=40) P.push(tree(x,235+((x/40)%2)*8,1,'#3c8f3a','#4fa84a')); P.push(T(120,268,'🦏',44)); P.push(T(420,80,'🦅',34,'bobs')); }
+    else {
+      P.push(`<path d="M0 262 Q300 240 600 262" stroke="#8d8d8d" stroke-width="16" fill="none"/><path d="M0 262 Q300 240 600 262" stroke="#fff" stroke-width="2" stroke-dasharray="12 10" fill="none"/>`);
+      for(let i=0;i<5;i++) P.push(`<rect x="${200+i*22}" y="${208+(i%2)*4}" width="18" height="28" fill="#e3d36a" stroke="#c8b24a"/>`);
+      [40,80,120].forEach(x=>P.push(`<path d="M${x} 240 v-40 M${x} 214 l-14 -12 M${x} 208 l12 -14" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/>`));
+      [470,510,550].forEach(x=>P.push(tree(x,240,1,'#a39a3a','#b5a24a')));
+      P.push(T(400,222,'🏘️',36)); P.push(T(90,276,'🦏',36)); lbl('🔥 Kemarau panjang, hutan terpotong');
+    }
+  }
+  if(type==='peat'){
+    P.push(`<path d="M0 140 Q150 100 300 130 T600 115 V300 H0Z" fill="${h?'#1f6f3f':'#7a6a45'}"/>`);
+    if(h){ P.push(`<path d="M0 230 Q150 215 300 232 T600 226 V300 H0Z" fill="#3b2a1e"/><path d="M0 238 Q150 224 300 240 T600 234" stroke="#6b4c2a" stroke-width="3" fill="none" opacity=".6"/>`);
+      for(let x=24;x<=590;x+=40) P.push(tree(x,226-((x/40)%3)*10,1.15,'#1a6b3a','#2e9e5b'));
+      [60,190,330,470].forEach(x=>P.push(`<path d="M${x-10} 238 q4 -12 10 -14 q6 2 10 14" stroke="#5a3a1e" stroke-width="3" fill="none"/>`));
+      P.push(T(150,150,'🦧',40,'bobs')); P.push(T(430,190,'🐒',34,'bobs')); P.push(svgIcon('rangkong',320,80,44)); }
+    else { P.push(`<path d="M0 220 Q300 205 600 220 V300 H0Z" fill="#8a6a45"/>`);
+      [[60,240],[150,270],[270,250],[420,265],[520,245]].forEach(([x,y])=>P.push(`<path d="M${x-20} ${y} l12 -6 l8 6 l14 -5 M${x-6} ${y+10} l10 -8 l12 4" stroke="#4a3420" stroke-width="2.5" fill="none"/>`));
+      P.push(`<rect x="0" y="232" width="600" height="12" fill="#5aa9d6"/><rect x="200" y="226" width="10" height="24" fill="#5a3a1e"/>`);
+      [380,420,460,500,540].forEach(x=>P.push(palm(x,232,.55,'#7a9a3a')));
+      [40,110,180].forEach(x=>P.push(`<path d="M${x} 228 v-40 M${x} 200 l-12 -10 M${x} 194 l10 -12" stroke="#2b1d12" stroke-width="6" stroke-linecap="round"/>`));
+      P.push(`<g opacity=".75"><ellipse cx="180" cy="90" rx="100" ry="30" fill="#9b8f86"/><ellipse cx="360" cy="70" rx="110" ry="30" fill="#a8998d"/></g>`);
+      P.push(T(120,215,'🔥',40,'flick')+T(260,222,'🔥',30,'flick')); P.push(T(560,200,'🦧',30)); lbl('🔥 Gambut kering + kanal + pembakaran'); }
+  }
+  if(type==='rainforest'){
+    P.push(`<path d="M0 130 Q150 80 300 120 T600 100 V300 H0Z" fill="${h?'#1f6f3f':'#6b5a3a'}"/><path d="M0 200 Q200 150 400 190 T600 180 V300 H0Z" fill="${h?'#2e8a4f':'#7a6440'}"/>`);
+    if(h){ for(let x=20;x<=590;x+=34) P.push(tree(x,232-((x/34)%3)*10,1.25,'#1a6b3a','#2e9e5b')); P.push(`<path d="M0 285 Q200 262 360 282 T600 276 V300 H0Z" fill="#4fb6e0"/>`); P.push(T(300,140,'🦧',42,'bobs')); P.push(svgIcon('rafflesia',470,262,48)); P.push(T(120,250,'🐅',34)); }
+    else { [40,110,180,250,320,390,460,530].forEach((x,i)=>{ if(i%3===0) P.push(tree(x,232,1.1,'#6a7a3a','#7a8a45')); else P.push(`<path d="M${x} 236 v-46 M${x} 206 l-12 -10 M${x} 200 l10 -12" stroke="#2b1d12" stroke-width="6" stroke-linecap="round"/>`); });
+      P.push(`<g opacity=".75"><ellipse cx="200" cy="90" rx="90" ry="30" fill="#9b8f86"/><ellipse cx="380" cy="70" rx="110" ry="34" fill="#a8998d"/></g>`);
+      P.push(T(220,226,'🔥',40,'flick')+T(330,240,'🔥',34,'flick')+T(420,222,'🔥',38,'flick')); P.push(T(560,250,'🦧',34)); lbl('🔥 Kemarau + gambut kering + pembakaran lahan'); }
+  }
+  return `<svg viewBox="0 0 600 300" class="scene" role="img" aria-label="${h?'Ekosistem sehat':'Ekosistem tertekan'}">${P.join('')}</svg>`;
+}
+
+/* =========================================================
+   SCREENS
+   ========================================================= */
+let current='home';
+function show(name){ current=name; $$('.screen').forEach(s=>s.classList.toggle('active',s.id==='scr-'+name)); document.body.classList.toggle('in-game',name!=='home'); $('#foot').hidden = name==='home';
+  $$('.nav-b[data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===name));
+  if(name==='map') renderMap(); if(name==='collect') renderCollect(); if(name==='aksi') renderAksi(); if(name==='final') renderFinal(); if(name==='home') renderHome();
+  updateHUD(); window.scrollTo(0,0); }
+function updateHUD(){ $('#ptsVal').textContent=S.points; const c=completedCount(); $('#progBar').style.width=(c/REGIONS.length*100)+'%'; $('#progTxt').textContent=`${c}/${REGIONS.length} pulih`; $('#badgeVal').textContent=S.badges.length; $('#soundBtn').textContent=S.sound?'🔊':'🔇'; }
+function renderHome(){ $('#homeMap').innerHTML=buildMap('home'); $('#homeMascot').innerHTML=mascot(); $('#startLbl').textContent = Object.keys(S.visited).length? 'LANJUTKAN PETUALANGAN':'MULAI PETUALANGAN'; }
+
+/* ---------- EXPLORE ---------- */
+let EX={id:null,step:0};
+function openRegion(id){ EX={id,step:0}; S.boat=id; if(!S.visited[id]){ S.visited[id]=true; save(); setTimeout(()=>addPoints(10,`Mengenal ${RID[id].name}`),400); } save(); show('explore'); renderExplore(); }
+function renderExplore(){ const r=RID[EX.id]; const done=!!S.completed[r.id];
+  const steps=[['Kenali','Flora & fauna'],['Cerita Iklim','Dulu vs kini'],['Tantangan',r.game.title],['Pulihkan','Ekosistem sehat']];
+  const ok=[!!S.visited[r.id],!!S.climate[r.id],done,done];
+  $('#explore').innerHTML=`<div class="ex-head" style="background:linear-gradient(135deg,${r.color},${shade(r.color)})">
+    <div><h2>${r.name}</h2><span class="lm">📍 ${r.landmark}</span></div>
+    <div class="ex-btns"><button class="btn btn-ghost" id="exBack">🗺️ Kembali ke Peta</button><button class="btn btn-go" id="exSrc">📚 SUMBER &amp; FAKTA</button></div></div>
+    <div class="steps" role="tablist">${steps.map((s,i)=>`<button class="step-b ${i===EX.step?'on':''} ${ok[i]?'ok':''}" data-s="${i}" role="tab" aria-selected="${i===EX.step}"><span class="n">${ok[i]?'✔':String.fromCharCode(65+i)}</span><span>${s[0]}<small>${s[1]}</small></span></button>`).join('')}</div>
+    <div class="panel" id="stepBody"></div>`;
+  $('#exBack').onclick=()=>show('map'); $('#exSrc').onclick=()=>openSources(r.id);
+  $$('.step-b').forEach(b=>b.onclick=()=>{ EX.step=+b.dataset.s; renderExplore(); });
+  const body=$('#stepBody');
+  if(EX.step===0) stepIntro(r,body); else if(EX.step===1) stepClimate(r,body); else if(EX.step===2) stepGame(r,body); else stepRestore(r,body,false);
+}
+function shade(hex){ const n=parseInt(hex.slice(1),16); const f=v=>Math.max(0,Math.floor(v*.72)); return '#'+[f(n>>16),f((n>>8)&255),f(n&255)].map(v=>v.toString(16).padStart(2,'0')).join(''); }
+function goStep(i){ EX.step=i; renderExplore(); $('.steps').scrollIntoView({behavior:'smooth',block:'start'}); }
+
+function speciesCard(s,locked=false){ return `<div class="sp ${locked?'lock':''}"><div class="ic">${icon(s.k)}</div><h4>${locked?'???':s.n}</h4><em>${locked?'Kunjungi wilayahnya untuk membuka kartu ini':s.l}</em>${locked?'':`<span class="iucn ${s.s}">${STATUS[s.s]}</span><p>${s.f}</p>`}</div>`; }
+function stepIntro(r,el){ el.innerHTML=`<div class="two"><div class="scene-box">${scene(r.scene,true)}<span class="scene-cap">${r.landmark}</span></div>
+  <div><div class="speech">${mascot()}<div class="bubble">Ayo kenali rumah flora dan fauna di ${r.name}!</div></div><div class="story">${r.intro.map(p=>`<p>${p}</p>`).join('')}</div></div></div>
+  <h3 style="margin-top:20px;font-size:1.5rem">Penghuni ${r.name}</h3>
+  <div class="species">${r.species.map(s=>speciesCard(s)).join('')}</div>
+  <div class="next-row"><button class="btn btn-turq btn-big" id="nx">Lanjut: Cerita Iklim →</button></div>`; $('#nx').onclick=()=>goStep(1); }
+
+function stepClimate(r,el){ if(!S.climate[r.id]){ S.climate[r.id]=true; save(); setTimeout(()=>addPoints(10,'Mempelajari cerita iklim'),300); }
+  el.innerHTML=`<h3 style="font-size:1.8rem;color:var(--coral)">${r.climate.title}</h3>
+  <div class="two" style="margin-top:12px"><div><div class="ba" id="ba">${scene(r.scene,true)}<div class="after">${scene(r.scene,false)}</div><div class="handle"></div></div>
+   <label for="baR" class="ba-tags"><span>⬅ Dulu: ${r.climate.before}</span><span>Kini: ${r.climate.after} ➡</span></label>
+   <input type="range" id="baR" min="0" max="100" value="50" aria-label="Geser untuk membandingkan kondisi dulu dan kini"></div>
+  <div class="story" style="margin-top:0">${r.climate.paras.map(p=>`<p>${p}</p>`).join('')}</div></div>
+  <h4 style="font-size:1.4rem;margin-top:20px">🐾 Apa dampaknya bagi flora &amp; fauna di ${r.name}?</h4>
+  <p style="font-weight:700;color:var(--ink-soft);margin-top:4px">Label di setiap kartu menunjukkan seberapa besar peran perubahan iklim dibanding ancaman lain.</p>
+  <div class="impacts">${(IMPACTS[r.id]||[]).map(x=>`<div class="imp"><div class="ic">${icon(x[0])}</div><div><h5>${x[1]}</h5><span class="lv ${LVL[x[2]][0]}">${LVL[x[2]][1]}</span><p>${x[3]}</p></div></div>`).join('')}</div>
+  <div class="facts">${r.climate.facts.map(f=>`<div class="fact"><b class="tag">${f[0]}</b>${f[1]}<small>Sumber: ${f[2]}</small></div>`).join('')}</div>
+  <div class="vs" style="margin-top:14px"><div class="clim"><h4>🌡️ Pengaruh perubahan iklim</h4><ul>${r.threats.climate.map(t=>`<li>${t}</li>`).join('')}</ul></div><div class="oth"><h4>🧭 Ancaman lain (bukan iklim)</h4><ul>${r.threats.other.map(t=>`<li>${t}</li>`).join('')}</ul></div></div>
+  <div class="next-row"><button class="btn btn-ghost" id="src2">📚 Lihat sumber</button><button class="btn btn-coral btn-big" id="nx">Ayo bantu! Ke Tantangan →</button></div>`;
+  const rng=$('#baR'), ba=$('#ba'); const setBA=v=>{ ba.querySelector('.after').style.clipPath=`inset(0 0 0 ${v}%)`; ba.querySelector('.handle').style.left=v+'%'; };
+  rng.oninput=()=>setBA(rng.value);
+  let dragging=false; const fromX=e=>{ const b=ba.getBoundingClientRect(); const v=Math.max(0,Math.min(100,(e.clientX-b.left)/b.width*100)); rng.value=v; setBA(v); };
+  ba.addEventListener('pointerdown',e=>{dragging=true; ba.setPointerCapture(e.pointerId); fromX(e);}); ba.addEventListener('pointermove',e=>dragging&&fromX(e)); ba.addEventListener('pointerup',()=>dragging=false);
+  ba.style.touchAction='pan-y';
+  $('#nx').onclick=()=>goStep(2); $('#src2').onclick=()=>openSources(r.id); }
+
+function stepGame(r,el){ el.innerHTML=`<div class="g-head"><span class="g-title">${r.game.title}</span>${S.completed[r.id]?'<span class="status-pill st-done">✔ Sudah pernah menang. Main lagi untuk bonus!</span>':''}</div>
+  <div class="g-instr">🎯 ${r.game.instr}</div><div class="g-area" id="gArea"></div>`;
+  GAMES[r.game.key]($('#gArea'),mistakes=>onWin(r,mistakes)); }
+
+function onWin(r,mistakes){ win(); sparkle(innerWidth/2,innerHeight/2,24); const first=!S.completed[r.id]; const perfect = mistakes===0;
+  let pts=first?100:20; if(perfect && first) pts+=50;
+  S.completed[r.id]=true; if(perfect) S.perfect[r.id]=true; save();
+  const reason = first ? (perfect?'Tantangan selesai tanpa salah!':'Tantangan selesai!') : 'Main lagi';
+  addPoints(pts,reason);
+  const newBadges=[]; if(giveBadge(r.badge)) newBadges.push(r.badge);
+  const c=completedCount(); if(c>=4 && giveBadge('climate')) newBadges.push('climate'); if(c>=REGIONS.length && giveBadge('nusantara')) newBadges.push('nusantara');
+  checkAch();
+  EX.step=3; renderExplore(); stepRestore(r,$('#stepBody'),true,{pts,perfect,newBadges,mistakes}); }
+
+function stepRestore(r,el,animate,res){ if(!S.completed[r.id]){ el.innerHTML=`<div class="speech">${mascot()}<div class="bubble">Ekosistem ${r.name} masih butuh bantuanmu! Selesaikan tantangan <b>${r.game.title}</b> dulu supaya kita bisa memulihkannya.</div></div><div class="next-row"><button class="btn btn-coral btn-big" id="nx">🎯 Ke Tantangan</button></div>`; $('#nx').onclick=()=>goStep(2); return; }
+  const nextR = REGIONS.find(x=>!S.completed[x.id]);
+  const b=BADGES[r.badge]; const extra=(res&&res.newBadges||[]).filter(x=>x!==r.badge);
+  el.innerHTML=`<h3 style="font-size:1.8rem;color:var(--forest)">🌈 Ekosistem ${r.name} pulih!</h3>
+  <div class="restore-stage ${animate?'':'healed'}" id="rs" style="margin-top:12px">${scene(r.scene,false)}<div class="healthy">${scene(r.scene,true)}</div></div>
+  <div class="reward"><div class="badge-big" title="${b.n}">${b.ic}</div><div style="display:grid;gap:8px">
+   <p style="font-family:var(--display);font-size:1.6rem;font-weight:800">Badge: ${b.n}</p>
+   <p style="font-weight:800;font-size:1.1rem">${r.restoreMsg}</p>
+   ${res?`<p><span class="chip pts">🌿 +${res.pts} Eco Points</span> ${res.perfect?'<span class="chip">💯 Tanpa salah, bonus +50!</span>':''}</p>`:''}
+   ${extra.length?`<p style="font-weight:900">Badge spesial juga terbuka: ${extra.map(x=>`${BADGES[x].ic} ${BADGES[x].n}`).join(', ')}!</p>`:''}
+   <div class="note">💡 ${r.restoreNote}</div></div></div>
+  <div class="next-row"><button class="btn btn-ghost" id="again">🔁 Main lagi</button>
+   ${completedCount()===REGIONS.length?`<button class="btn btn-go btn-big" id="fin">🏆 Lihat Nusantara Lestari</button>`:`<button class="btn btn-green btn-big" id="back">🗺️ Kembali ke Peta${nextR?` (coba ${nextR.name}?)`:''}</button>`}</div>`;
+  if(animate){ setTimeout(()=>{ const rs=$('#rs'); if(rs){ rs.classList.add('healed'); sparkleAt(rs,30); } },700); }
+  $('#again').onclick=()=>goStep(2);
+  const fin=$('#fin'); if(fin) fin.onclick=()=>show('final'); const bk=$('#back'); if(bk) bk.onclick=()=>show('map'); }
+
+/* =========================================================
+   GAME TOOLKIT
+   ========================================================= */
+function fb(el,ok,html){ el.className='g-fb show '+(ok?'ok':'no'); el.innerHTML=html; }
+function setupDnD(root,pieceSel,targetSel,onDrop){ let selected=null;
+  const select=p=>{ $$(pieceSel,root).forEach(x=>x.classList.remove('selected')); selected=p; if(p){ p.classList.add('selected'); root.classList.add('has-sel'); } else root.classList.remove('has-sel'); };
+  const drop=(p,t)=>{ select(null); onDrop(p,t); };
+  $$(pieceSel,root).forEach(p=>{
+    p.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); select(selected===p?null:p); } });
+    p.addEventListener('pointerdown',e=>{ if(p.classList.contains('used')) return; if(e.button>0) return;
+      const r=p.getBoundingClientRect(), sx=e.clientX, sy=e.clientY; let ghost=null, moved=false, over=null;
+      const move=ev=>{ const dx=ev.clientX-sx, dy=ev.clientY-sy;
+        if(!moved && Math.hypot(dx,dy)>8){ moved=true; ghost=p.cloneNode(true); ghost.classList.add('ghost'); ghost.classList.remove('selected'); Object.assign(ghost.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'}); document.body.appendChild(ghost); p.classList.add('dragging'); }
+        if(moved){ ev.preventDefault(); ghost.style.transform=`translate(${dx}px,${dy}px) rotate(-3deg) scale(1.05)`; const t=document.elementFromPoint(ev.clientX,ev.clientY); let tg=t&&t.closest(targetSel); if(tg&&!root.contains(tg)) tg=null; if(tg!==over){ over&&over.classList.remove('over'); over=tg; over&&over.classList.add('over'); } } };
+      const end=(ev,cancel)=>{ window.removeEventListener('pointermove',move); window.removeEventListener('pointerup',up); window.removeEventListener('pointercancel',cx);
+        p.classList.remove('dragging'); ghost&&ghost.remove(); over&&over.classList.remove('over');
+        if(cancel) return; if(!moved){ select(selected===p?null:p); return; } if(over) drop(p,over); };
+      const up=ev=>end(ev,false), cx=ev=>end(ev,true);
+      window.addEventListener('pointermove',move,{passive:false}); window.addEventListener('pointerup',up); window.addEventListener('pointercancel',cx); });
+  });
+  $$(targetSel,root).forEach(t=>{ t.addEventListener('click',()=>{ if(selected) drop(selected,t); }); t.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&selected){ e.preventDefault(); drop(selected,t);} }); });
+  return {select}; }
+
+function runQuiz(el,qs,done){ let i=0, mistakes=0;
+  const render=()=>{ const q=qs[i]; el.innerHTML=`<div class="quiz"><div class="q-count">Pertanyaan ${i+1} dari ${qs.length}</div><h4 class="q-text">${q.q}</h4><div class="q-opts">${q.o.map((o,j)=>`<button class="q-opt" data-j="${j}">${String.fromCharCode(65+j)}. ${o}</button>`).join('')}</div><div class="q-fb" aria-live="polite"></div></div>`;
+    $$('.q-opt',el).forEach(b=>b.onclick=()=>{ const j=+b.dataset.j, f=el.querySelector('.q-fb');
+      if(j===q.a){ b.classList.add('right'); $$('.q-opt',el).forEach(x=>x.disabled=true); good(); sparkleAt(b,8); f.className='q-fb ok'; f.innerHTML=`<span><b>${pick(PRAISE)}</b> ${q.e}</span><div><button class="btn btn-go" id="qn">${i<qs.length-1?'Pertanyaan berikutnya →':'Selesai! →'}</button></div>`; $('#qn').focus(); $('#qn').onclick=()=>{ i++; if(i<qs.length) render(); else done(mistakes); }; }
+      else { mistakes++; b.classList.add('wrong'); b.disabled=true; bad(); f.className='q-fb no'; f.innerHTML=`<span><b>${pick(OOPS)}</b> ${(q.w&&q.w[j])||'Coba pilih jawaban lain, ya!'}</span>`; } }); };
+  render(); }
+
+/* =========================================================
+   MINI-GAMES
+   ========================================================= */
+const GAMES={};
+
+/* PAPUA: habitat puzzle + quiz */
+GAMES.reef=(el,done)=>{ let mistakes=0, placed=0;
+  const items=[{k:'karang',ic:'🪸',n:'Karang',c:'Aku hewan pembangun kerangka kapur. Alga mungil tinggal di tubuhku.'},
+    {k:'ikan',ic:'🐠',n:'Ikan karang',c:'Aku bersembunyi di celah karang dan ikut memakan alga yang tumbuh berlebihan.'},
+    {k:'penyu',ic:'🐢',n:'Penyu sisik',c:'Paruhku runcing untuk memakan spons di sela-sela karang.'},
+    {k:'lamun',ic:'🌱',n:'Lamun',c:'Aku tumbuhan berbunga di pasir dangkal. Dugong dan penyu hijau suka memakanku.'},
+    {k:'kima',ic:'🐚',n:'Kima raksasa',c:'Cangkangku besar sekali, dan aku menyaring air laut.'}];
+  el.innerHTML=`<p class="g-phase">Bagian 1 dari 2 · Susun kembali rumah terumbu karang</p>
+   <div class="reef-board">${shuffle(items).map(it=>`<div class="slot" data-k="${it.k}" tabindex="0" role="button" aria-label="Petunjuk: ${it.c}"><div class="slot-drop">?</div><p>${it.c}</p></div>`).join('')}</div>
+   <div class="tray">${shuffle(items).map(it=>`<button class="piece" data-k="${it.k}" data-ic="${it.ic}" data-n="${it.n}"><span class="pi">${it.ic}</span>${it.n}</button>`).join('')}</div><div class="g-fb" aria-live="polite"></div>`;
+  const F=el.querySelector('.g-fb');
+  setupDnD(el,'.piece','.slot',(p,s)=>{ if(s.classList.contains('filled')) return;
+    if(p.dataset.k===s.dataset.k){ s.classList.add('filled'); s.querySelector('.slot-drop').textContent=p.dataset.ic; s.querySelector('.slot-drop').classList.add('grow'); p.classList.add('used'); placed++; good(); sparkleAt(s,10); fb(F,true,`✔ ${p.dataset.n} sudah kembali ke rumahnya!`);
+      if(placed===items.length){ setTimeout(()=>{ el.innerHTML=`<p class="g-phase">Bagian 2 dari 2 · Kuis penjaga laut</p><div id="qz"></div>`; runQuiz($('#qz'),[
+        {q:'Kalau snorkeling di atas terumbu karang, apa yang paling membantu?',o:['Berdiri di atas karang untuk istirahat','Mengapung tenang tanpa menyentuh karang','Mengambil karang kecil sebagai oleh-oleh'],a:1,e:'Karang itu hewan yang rapuh. Sentuhan dan injakan bisa mematahkan dan melukainya.',w:{0:'Menginjak karang bisa mematahkan koloni yang tumbuhnya hanya beberapa sentimeter per tahun.',2:'Karang yang diambil akan mati, dan rumah ikan jadi hilang.'}},
+        {q:'Mengapa karang bisa memutih (coral bleaching)?',o:['Karang dicat putih oleh ikan','Air laut terlalu panas, sehingga alga mungil di tubuh karang keluar','Karang sedang tidur siang'],a:1,e:'Tanpa alga zooxanthellae, karang kehilangan warna dan sumber makanannya.',w:{0:'Hehe, ikan tidak bisa mengecat! Coba pikirkan suhu laut.',2:'Karang tidak tidur seperti itu. Warnanya hilang karena alga mungilnya keluar.'}}
+      ],m=>done(mistakes+m)); },900); } }
+    else { mistakes++; bad(); s.classList.remove('shake'); void s.offsetWidth; s.classList.add('shake'); fb(F,false,`Hmm, ${p.dataset.n} bukan yang dimaksud petunjuk ini. Baca lagi petunjuknya pelan-pelan, ya!`); } }); };
+
+/* MALUKU: plant mangroves + quiz */
+GAMES.island=(el,done)=>{ let mistakes=0, planted=0; const need=6;
+  const zones=[['Laut dalam','z0'],['Lumpur pasang-surut','z1'],['Lumpur pasang-surut','z2'],['Pasir pantai kering','z3']];
+  let cells=''; for(let r=0;r<3;r++) for(let c=0;c<4;c++) cells+=`<button class="spot c${c}" data-c="${c}" aria-label="Petak ${zones[c][0]}"><span class="hole"></span></button>`;
+  el.innerHTML=`<p class="g-phase">Bagian 1 dari 2 · Tanam bibit mangrove <span class="counter" id="cnt">🌱 0/${need}</span></p>
+   <div class="coast">${zones.map(z=>`<div class="zone-h ${z[1]}">${z[0]}</div>`).join('')}${cells}</div><div class="g-fb" aria-live="polite"></div>`;
+  const F=el.querySelector('.g-fb');
+  $$('.spot',el).forEach(b=>b.onclick=()=>{ const c=+b.dataset.c;
+    if(c===1||c===2){ b.disabled=true; b.innerHTML='<span class="grow">🌱</span>'; setTimeout(()=>b.innerHTML='<span class="grow">🌿</span>',450); planted++; good(); sparkleAt(b,8); $('#cnt').textContent=`🌱 ${planted}/${need}`; fb(F,true,'✔ Tepat! Di zona pasang-surut, akar mangrove dapat lumpur dan air payau.');
+      if(planted===need){ setTimeout(()=>{ el.innerHTML=`<p class="g-phase">Bagian 2 dari 2 · Kuis pulau kecil</p><div id="qz"></div>`; runQuiz($('#qz'),[
+        {q:'Bagaimana hutan mangrove melindungi pulau?',o:['Akarnya meredam ombak dan menahan lumpur','Daunnya menyedot air laut sampai habis','Mangrove membuat air laut jadi tawar'],a:0,e:'Akar mangrove yang rapat memecah tenaga ombak dan menahan tanah supaya tidak terkikis.',w:{1:'Mangrove tidak menyedot laut. Coba pikirkan fungsi akarnya.',2:'Air laut tetap asin. Mangrove justru tumbuhan yang tahan air payau.'}},
+        {q:'Apa ancaman TERBESAR bagi burung kasturi ternate saat ini?',o:['Perubahan iklim','Penangkapan dan perdagangan ilegal','Kebanyakan makan buah'],a:1,e:'Peneliti memperkirakan ribuan kasturi ternate ditangkap dari Pulau Obi setiap tahun. Perubahan iklim penting untuk pesisir, tapi bagi burung ini perdagangan adalah ancaman utama.',w:{0:'Perubahan iklim memang menekan pulau kecil, tapi untuk burung ini ada ancaman yang lebih besar. Ingat fakta dari Pulau Obi!',2:'Buah adalah makanan alaminya, bukan ancaman.'}}
+      ],m=>done(mistakes+m)); },900); } }
+    else { mistakes++; bad(); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); fb(F,false, c===0?'Terlalu dalam! Bibit mangrove akan selalu terendam dan tidak bisa bernapas.':'Terlalu kering! Mangrove butuh lumpur yang terendam air payau saat pasang.'); } }); };
+
+/* SULAWESI: memory + quiz */
+GAMES.memory=(el,done)=>{ let misses=0, open=[], matched=0, lock=false;
+  const pairs=[['anoa','<span class="big">🐃</span>Anoa','Kerbau kerdil, hanya ada di Sulawesi'],['tarsius',SVGIC.tarsius+'Tarsius','Primata mata besar, aktif malam hari'],['beringin','<span class="big">🌳</span>Beringin','Tempat tidur kelompok tarsius'],['jerat','<span class="big">🪤</span>Jerat','Perburuan: ancaman besar anoa (bukan iklim)'],['hujan','<span class="big">🌧️</span>Hujan tak menentu','Pengaruh perubahan iklim pada hutan'],['tebang','<span class="big">🪓</span>Penebangan','Hutan menyempit dan terpecah (bukan iklim)']];
+  const cards=shuffle(pairs.flatMap(p=>[{id:p[0],h:p[1]},{id:p[0],h:p[2]}]));
+  el.innerHTML=`<p class="g-phase">Bagian 1 dari 2 · Cocokkan pasangan kartu <span class="counter" id="cnt">0/${pairs.length} pasang</span></p>
+   <div class="memory">${cards.map((c,i)=>`<button class="card" data-id="${c.id}" data-i="${i}" aria-label="Kartu tertutup"><div class="in"><div class="face back">🍃</div><div class="face front">${c.h}</div></div></button>`).join('')}</div><div class="g-fb" aria-live="polite"></div>`;
+  const F=el.querySelector('.g-fb');
+  $$('.card',el).forEach(c=>c.onclick=()=>{ if(lock||c.classList.contains('flip')||c.classList.contains('match')) return; c.classList.add('flip'); c.setAttribute('aria-label',c.querySelector('.front').textContent); open.push(c);
+    if(open.length===2){ const [a,b]=open; if(a.dataset.id===b.dataset.id){ setTimeout(()=>{ a.classList.add('match'); b.classList.add('match'); matched++; good(); sparkleAt(b,8); $('#cnt').textContent=`${matched}/${pairs.length} pasang`; fb(F,true,'✔ Pasangan cocok!'); open=[];
+        if(matched===pairs.length){ setTimeout(()=>{ el.innerHTML=`<p class="g-phase">Bagian 2 dari 2 · Kuis konservasi</p><div id="qz"></div>`; runQuiz($('#qz'),[
+          {q:'Apa ancaman paling besar bagi anoa saat ini?',o:['Perburuan dan hilangnya hutan','Suhu laut yang naik','Terlalu banyak hujan'],a:0,e:'Anoa diburu untuk daging dan tanduknya, dan hutannya dibuka untuk kebun, tambang, dan permukiman. Perubahan iklim menambah tekanan, tapi bukan penyebab utama.',w:{1:'Anoa hidup di hutan, bukan di laut.',2:'Hujan yang tak menentu memang berpengaruh, tapi bukan ancaman terbesar anoa.'}},
+          {q:'Tindakan mana yang paling membantu tarsius?',o:['Memelihara tarsius di rumah supaya aman','Menjaga pohon-pohon besar dan hutan tetap ada','Menyalakan lampu terang di hutan pada malam hari'],a:1,e:'Tarsius butuh pohon besar seperti beringin untuk tidur, dan hutan untuk berburu serangga.',w:{0:'Tarsius adalah satwa liar yang dilindungi. Ia sulit bertahan hidup di kandang.',2:'Tarsius aktif di malam gelap. Lampu terang justru mengganggunya.'}}
+        ],m=>done((misses>3?1:0)+m)); },900); } },450); }
+      else { lock=true; misses++; setTimeout(()=>{ a.classList.remove('flip'); b.classList.remove('flip'); a.setAttribute('aria-label','Kartu tertutup'); b.setAttribute('aria-label','Kartu tertutup'); open=[]; lock=false; },950); fb(F,false,'Belum cocok. Ingat posisinya, ya!'); } } }); };
+
+/* NUSA TENGGARA: sorting + water tank */
+GAMES.water=(el,done)=>{ let mistakes=0, ok=0;
+  const deck=shuffle([['Menampung air hujan di embung atau tangki',1],['Membiarkan keran menetes semalaman',0],['Menanam pohon di sekitar mata air',1],['Menyiram halaman pakai selang di siang terik',0],['Memakai air bekas cuci sayur untuk menyiram tanaman',1],['Membuang sampah ke sungai',0],['Mandi pakai gayung secukupnya',1],['Mencuci motor setiap hari dengan air mengalir',0]]);
+  const total=deck.length; let q=deck.slice();
+  el.innerHTML=`<p class="g-phase">Pilah kartu kebiasaan · <span class="counter" id="cnt">0/${total}</span></p>
+   <div class="sorter"><div class="bin hemat" data-v="1" tabindex="0" role="button" aria-label="Wadah hemat air"><div><div class="bi">💧</div>HEMAT AIR</div></div>
+   <div class="mid" id="mid"></div>
+   <div class="bin boros" data-v="0" tabindex="0" role="button" aria-label="Wadah boros air"><div><div class="bi">🚱</div>BOROS AIR</div></div></div>
+   <div class="tank"><span style="font-size:1.8rem">🦎</span><div class="tank-bar"><i id="tank"></i></div><span style="font-weight:900">Embung</span></div><div class="g-fb" aria-live="polite"></div>`;
+  const F=el.querySelector('.g-fb');
+  // bins are re-cloned each round so old click listeners do not pile up
+  const rebuild=()=>{ $$('.bin',el).forEach(b=>{ const n=b.cloneNode(true); b.replaceWith(n); }); };
+  (function start(){ rebuild(); const c=q[0]; $('#mid').innerHTML=`<button class="piece sortcard" data-v="${c[1]}">${c[0]}</button>`;
+    setupDnD(el,'.sortcard','.bin',(p,b)=>{ const cur=q.shift();
+      if(p.dataset.v===b.dataset.v){ ok++; good(); sparkleAt(b,8); $('#tank').style.width=(ok/total*100)+'%'; $('#cnt').textContent=`${ok}/${total}`; fb(F,true, cur[1]?'✔ Betul, ini menghemat air!':'✔ Betul, kebiasaan ini memboroskan atau mencemari air.');
+        if(ok===total){ $('#mid').innerHTML='<div style="font-size:3rem">🎉</div>'; setTimeout(()=>done(mistakes),900); return; } }
+      else { mistakes++; bad(); q.push(cur); fb(F,false, cur[1]?`Hmm, "${cur[0]}" justru membantu menyimpan atau menjaga air. Kartu ini akan muncul lagi.`:`Hmm, "${cur[0]}" membuang atau mencemari air. Kartu ini akan muncul lagi.`); }
+      start(); }); })(); };
+
+/* BALI: click & collect + quiz */
+GAMES.beach=(el,done)=>{ let mistakes=0, got=0;
+  const trash=[['🧴','botol plastik'],['🛍️','kantong plastik'],['🥤','gelas dan sedotan plastik'],['🥫','kaleng bekas'],['🩴','sandal jepit bekas'],['🎈','balon plastik'],['🪢','tali jaring'],['📦','kardus dan styrofoam']];
+  const nature=[['🐢','tukik','Itu tukik! Biarkan ia berjalan sendiri ke laut.'],['🦀','kepiting','Itu kepiting pantai, makhluk hidup. Biarkan saja!'],['🐚','cangkang kerang','Cangkang adalah bagian alami pantai, dan bisa jadi rumah kelomang.'],['🪵','kayu hanyut','Kayu hanyut itu alami dan bisa jadi tempat berlindung hewan kecil.']];
+  const spots=shuffle([[12,52],[24,72],[38,58],[52,80],[66,60],[80,74],[90,54],[18,88],[44,90],[60,46],[74,90],[32,46],[86,86],[8,70]]);
+  const items=shuffle([...trash.map(t=>({e:t[0],n:t[1],t:1})),...nature.map(t=>({e:t[0],n:t[1],t:0,m:t[2]}))]);
+  el.innerHTML=`<p class="g-phase">Bagian 1 dari 2 · Bersihkan pantai</p><div class="beach"><div class="foam"></div><span class="bag" id="bag">🗑️ ${got}/${trash.length}</span>
+   ${items.map((it,i)=>`<button class="bitem" style="left:${spots[i][0]}%;top:${spots[i][1]}%" data-t="${it.t}" data-i="${i}" aria-label="${it.n}">${it.e}</button>`).join('')}</div><div class="g-fb" aria-live="polite"></div>`;
+  const F=el.querySelector('.g-fb');
+  $$('.bitem',el).forEach(b=>b.onclick=()=>{ const it=items[+b.dataset.i];
+    if(it.t){ b.classList.add('gone'); got++; good(); sparkleAt(b,6); $('#bag').textContent=`🗑️ ${got}/${trash.length}`; fb(F,true,`✔ ${it.n[0].toUpperCase()+it.n.slice(1)} masuk karung!`);
+      if(got===trash.length){ setTimeout(()=>{ el.innerHTML=`<p class="g-phase">Bagian 2 dari 2 · Kuis penjaga pantai</p><div id="qz"></div>`; runQuiz($('#qz'),[
+        {q:'Mengapa kantong plastik di laut berbahaya bagi penyu?',o:['Penyu bisa mengiranya ubur-ubur lalu memakannya','Plastik membuat air laut jadi manis','Penyu suka bermain dengan plastik'],a:0,e:'Kantong plastik yang melayang mirip ubur-ubur, makanan penyu. Plastik bisa menyumbat perutnya.',w:{1:'Plastik tidak membuat laut manis. Pikirkan apa yang dimakan penyu!',2:'Ini bukan permainan bagi penyu. Plastik berbahaya bila tertelan.'}},
+        {q:'Apa ancaman utama jalak Bali?',o:['Sampah plastik di pantai','Perburuan untuk diperdagangkan dan hilangnya hutan','Air laut yang naik'],a:1,e:'Jalak Bali hidup di hutan, dan ancaman terbesarnya adalah penangkapan untuk diperdagangkan serta alih fungsi hutan.',w:{0:'Sampah berbahaya bagi penyu, tapi jalak Bali menghadapi ancaman yang berbeda.',2:'Jalak Bali tinggal di hutan musim. Ancaman utamanya bukan laut.'}}
+      ],m=>done(mistakes+m)); },900); } }
+    else { mistakes++; bad(); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); fb(F,false,`Eits! ${it.m}`); } }); };
+
+/* JAWA: rotate-tile corridor + quiz */
+GAMES.connector=(el,done)=>{ const W=5,H=4; const N=1,E=2,S_=4,Wd=8; const rot=m=>((m<<1)|(m>>3))&15;
+  const sol={'0,1':Wd|E,'1,1':Wd|S_,'1,2':N|E,'2,2':Wd|N,'2,1':S_|E,'3,1':Wd|S_,'3,2':N|E,'4,2':Wd|E};
+  const fixed={'0,3':'🏘️','2,0':'🌾','4,0':'🏘️','3,3':'🌾','0,0':'🌾'};
+  const grid={}; let moves=0;
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const k=x+','+y; if(fixed[k]) grid[k]={m:0,f:fixed[k]}; else { let m=sol[k]||pick([5,10,3,6,12,9]); const t=1+Math.floor(Math.random()*3); for(let i=0;i<t;i++) m=rot(m); grid[k]={m}; } }
+  const tileSVG=(m,lit)=>{ const c=lit?'#1f8a5b':'#3c9a4a'; let s=`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="${lit?'#a7e486':'#cfe7a8'}"/>`;
+    if(m&N) s+=`<rect x="32" y="0" width="36" height="52" fill="${c}"/>`; if(m&E) s+=`<rect x="48" y="32" width="52" height="36" fill="${c}"/>`; if(m&S_) s+=`<rect x="32" y="48" width="36" height="52" fill="${c}"/>`; if(m&Wd) s+=`<rect x="0" y="32" width="52" height="36" fill="${c}"/>`;
+    if(m) s+=`<circle cx="50" cy="50" r="20" fill="${c}"/><circle cx="44" cy="44" r="7" fill="#58c26a"/><circle cx="57" cy="54" r="6" fill="#58c26a"/>`; return s+'</svg>'; };
+  const check=()=>{ const seen=new Set(); const st=['0,1']; if(!(grid['0,1'].m&Wd)) return {ok:false,seen};
+    seen.add('0,1'); while(st.length){ const k=st.pop(); const [x,y]=k.split(',').map(Number); const m=grid[k].m;
+      [[N,0,-1,S_],[E,1,0,Wd],[S_,0,1,N],[Wd,-1,0,E]].forEach(([d,dx,dy,opp])=>{ if(!(m&d)) return; const nk=(x+dx)+','+(y+dy); const n=grid[nk]; if(!n||!(n.m&opp)||seen.has(nk)) return; seen.add(nk); st.push(nk); }); }
+    return {ok:seen.has('4,2')&&!!(grid['4,2'].m&E),seen}; };
+  if(check().ok){ grid['0,1'].m=rot(grid['0,1'].m); }
+  el.innerHTML=`<p class="g-phase">Bagian 1 dari 2 · Sambungkan koridor hutan <span class="counter" id="cnt">🔄 0 putaran</span></p>
+   <div style="overflow-x:auto"><div class="tiles" id="tiles"></div></div><div class="g-fb" aria-live="polite"></div>`;
+  const F=el.querySelector('.g-fb'); const box=$('#tiles');
+  const draw=(spinK)=>{ const {ok,seen}=check(); let h=''; for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const k=x+','+y, g=grid[k];
+      h+= g.f?`<button class="tile fixed" disabled aria-label="Petak tetap"><svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#efe1b0"/><text x="50" y="54" font-size="52" text-anchor="middle" dominant-baseline="central">${g.f}</text></svg></button>`
+        :`<button class="tile ${seen.has(k)?'lit':''} ${spinK===k?'spin':''}" data-k="${k}" aria-label="Petak hutan, ketuk untuk memutar">${tileSVG(g.m,seen.has(k))}</button>`; }
+    const cell=100/H; h+=`<span class="tend" style="left:0;top:${cell*1.5}%" title="Kepingan hutan Ujung Kulon">🦏</span><span class="tend" style="right:0;top:${cell*2.5}%" title="Hutan baru">🌳</span>`;
+    box.innerHTML=h; $$('.tile[data-k]',box).forEach(b=>b.onclick=()=>{ const k=b.dataset.k; grid[k].m=rot(grid[k].m); moves++; tone([500],.05); $('#cnt').textContent=`🔄 ${moves} putaran`; draw(k);
+      if(check().ok){ good(); sparkleAt(box,24); fb(F,true,'✔ Koridor tersambung! Satwa bisa berpindah dari satu kepingan hutan ke hutan berikutnya.'); $$('.tile',box).forEach(t=>t.disabled=true);
+        setTimeout(()=>{ el.innerHTML=`<p class="g-phase">Bagian 2 dari 2 · Kuis badak Jawa</p><div id="qz"></div>`; runQuiz($('#qz'),[
+          {q:'Mengapa badak Jawa sangat terancam punah?',o:['Karena hutan jati terbakar setiap tahun','Jumlahnya hanya sekitar 87–100 ekor dan semuanya hidup di satu tempat','Karena badak Jawa tidak suka hujan'],a:1,e:'Kalau semua badak tinggal di satu tempat, perburuan, penyakit, atau bencana bisa berdampak besar sekaligus. Karena itu ilmuwan berupaya mencari habitat kedua.',w:{0:'Badak Jawa tidak tinggal di hutan jati. Rumahnya hutan hujan dataran rendah Ujung Kulon.',2:'Badak Jawa justru hidup di hutan hujan yang basah.'}}
+        ],m=>done((moves>30?1:0)+m)); },1200); } }); };
+  draw(); };
+
+/* KALIMANTAN: block canals + quiz */
+GAMES.peat=(el,done)=>{ let mistakes=0, blocked=0; const W=5,H=4;
+  const canal=new Set(['2,0','2,1','2,2','2,3','0,2','1,2','3,1','4,1']);
+  const deco={'0,0':['🌳','pohon hutan'],'1,0':['🌳','pohon hutan'],'4,0':['🌳','pohon hutan'],'0,1':['🌳','pohon hutan'],'1,1':['🏠','rumah warga'],'3,0':['🌳','pohon hutan'],'0,3':['🌳','pohon hutan'],'1,3':['🌴','kebun warga'],'3,2':['🌳','pohon hutan'],'4,2':['🌳','pohon hutan'],'3,3':['🏠','rumah warga'],'4,3':['🌳','pohon hutan']};
+  const need=canal.size;
+  const cSVG=(k,b)=>{ const [x,y]=k.split(',').map(Number); const v=(x===2); const water=b?'#3a7fb0':'#6fb8de';
+    let s=`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="${b?'#4a3420':'#9a7a52'}"/>`;
+    s+= v?`<rect x="34" y="0" width="32" height="100" fill="${water}"/>`:`<rect x="0" y="34" width="100" height="32" fill="${water}"/>`;
+    if(b) s+= v?`<rect x="26" y="42" width="48" height="16" rx="3" fill="#8a5a2b" stroke="#143047" stroke-width="2"/>`:`<rect x="42" y="26" width="16" height="48" rx="3" fill="#8a5a2b" stroke="#143047" stroke-width="2"/>`;
+    return s+'</svg>'; };
+  let h=''; for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const k=x+','+y;
+    if(canal.has(k)) h+=`<button class="tile pc" data-k="${k}" aria-label="Kanal yang mengeringkan gambut, ketuk untuk memasang sekat">${cSVG(k,false)}</button>`;
+    else { const d=deco[k]||['🌳','pohon hutan']; h+=`<button class="tile pd" data-n="${d[1]}" aria-label="${d[1]}"><svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#6b8f4a"/><text x="50" y="54" font-size="54" text-anchor="middle" dominant-baseline="central">${d[0]}</text></svg></button>`; } }
+  el.innerHTML=`<p class="g-phase">Bagian 1 dari 2 · Pasang sekat kanal <span class="counter" id="cnt">🪵 0/${need}</span></p>
+   <div style="overflow-x:auto"><div class="tiles" style="padding:0">${h}</div></div>
+   <div class="tank"><span style="font-size:1.8rem">🦧</span><div class="tank-bar"><i id="tank"></i></div><span style="font-weight:900">Kelembapan gambut</span></div><div class="g-fb" aria-live="polite"></div>`;
+  const F=el.querySelector('.g-fb');
+  $$('.pc',el).forEach(b=>b.onclick=()=>{ b.disabled=true; b.innerHTML=cSVG(b.dataset.k,true); b.classList.add('spin'); blocked++; good(); sparkleAt(b,8);
+    $('#cnt').textContent=`🪵 ${blocked}/${need}`; $('#tank').style.width=(blocked/need*100)+'%'; fb(F,true,'✔ Sekat terpasang! Air tertahan dan gambut di sekitarnya mulai basah lagi.');
+    if(blocked===need){ $$('.pd',el).forEach(x=>x.disabled=true); setTimeout(()=>{ el.innerHTML=`<p class="g-phase">Bagian 2 dari 2 · Kuis penjaga gambut</p><div id="qz"></div>`; runQuiz($('#qz'),[
+      {q:'Mengapa sekat kanal membantu mencegah kebakaran gambut?',o:['Sekat membuat api tidak bisa menyeberang jalan','Air tertahan sehingga gambut tetap lembap dan sulit terbakar','Sekat membuat hujan turun lebih sering'],a:1,e:'Gambut yang basah sulit terbakar. Sekat kanal menahan air supaya tidak mengalir keluar dari lahan gambut.',w:{0:'Kebakaran gambut bisa menjalar di bawah tanah. Kuncinya adalah membuat gambut tetap basah.',2:'Sekat kanal tidak mengubah hujan. Ia menahan air yang sudah ada.'}},
+      {q:'Bekantan paling bergantung pada…',o:['Padang rumput kering','Hutan mangrove, rawa, dan tepi sungai','Puncak gunung bersalju'],a:1,e:'Bekantan makan daun dan buah di hutan mangrove dan tepi sungai, dan ia juga pandai berenang.',w:{0:'Bekantan tidak hidup di padang rumput. Ingat hidungnya yang suka dekat air!',2:'Tidak ada salju di habitat bekantan.'}},
+      {q:'Apa ancaman TERBESAR bagi rangkong gading?',o:['Perburuan untuk diambil paruhnya','Air laut yang naik','Terlalu banyak buah di hutan'],a:0,e:'Paruh padat rangkong gading diburu dan diperdagangkan secara ilegal. Karena itu statusnya melonjak menjadi Kritis pada 2015.',w:{1:'Rangkong hidup di hutan dataran rendah, dan ancaman utamanya bukan laut.',2:'Buah adalah makanannya. Rangkong justru membantu menyebarkan biji!'}}
+    ],m=>done(mistakes+m)); },1000); } });
+  $$('.pd',el).forEach(b=>b.onclick=()=>{ mistakes++; bad(); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); fb(F,false,`Itu ${b.dataset.n}, biarkan saja! Cari petak kanal berwarna biru yang mengeringkan gambut.`); }); };
+
+/* SUMATRA: quiz + replant */
+GAMES.rainforest=(el,done)=>{ el.innerHTML=`<p class="g-phase">Bagian 1 dari 2 · Kuis pencegahan kebakaran</p><div id="qz"></div>`;
+  runQuiz($('#qz'),[
+    {q:'Sebagian besar kebakaran hutan dan lahan di Indonesia dimulai oleh…',o:['Petir','Manusia, misalnya membakar untuk membuka lahan','Orangutan yang bermain api'],a:1,e:'Kemarau membuat hutan lebih mudah terbakar, tapi apinya biasanya dinyalakan manusia.',w:{0:'Petir jarang menjadi penyebab di hutan tropis yang lembap.',2:'Hehe, orangutan tidak bisa menyalakan api!'}},
+    {q:'Mengapa gambut yang dikeringkan mudah terbakar?',o:['Karena gambut terbuat dari batu','Gambut adalah tumpukan sisa tumbuhan, dan kalau kering ia bisa menjadi bahan bakar','Karena gambut selalu basah'],a:1,e:'Gambut kering bisa terbakar di bawah permukaan tanah dan menghasilkan asap tebal yang sulit dipadamkan.',w:{0:'Gambut bukan batu, tapi sisa tumbuhan.',2:'Gambut sehat memang basah. Masalahnya muncul ketika gambut dikeringkan.'}},
+    {q:'Apa peran perubahan iklim dalam kebakaran hutan?',o:['Satu-satunya penyebab kebakaran','Tidak berpengaruh sama sekali','Membuat kemarau ekstrem lebih mungkin, sehingga api lebih mudah menyebar'],a:2,e:'Iklim yang lebih panas dan kering memperbesar risiko. Tapi kebakaran besar terjadi karena gabungan iklim, gambut rusak, dan aktivitas manusia.',w:{0:'Bukan satu-satunya. Ingat peran manusia dan gambut yang dikeringkan.',1:'Iklim berpengaruh! Kemarau ekstrem membuat api lebih mudah menyebar.'}},
+    {q:'Tindakan mana yang membantu mencegah kebakaran?',o:['Membuka lahan tanpa bakar dan membasahi kembali gambut','Membakar sampah di kebun saat kemarau','Membuat kanal untuk mengeringkan gambut'],a:0,e:'Membuka lahan tanpa bakar dan menyekat kanal supaya gambut basah kembali membuat hutan lebih aman.',w:{1:'Api kecil di musim kemarau bisa menjalar menjadi kebakaran besar.',2:'Kanal justru membuat gambut kering dan mudah terbakar.'}}
+  ],mistakes=>{ let planted=0; const spots=[[15,45],[35,70],[50,40],[65,72],[82,48],[25,30]];
+    el.innerHTML=`<p class="g-phase">Bagian 2 dari 2 · Tanam kembali hutan <span class="counter" id="cnt">🌳 0/${spots.length}</span></p><div class="burn">${spots.map((s,i)=>`<button class="bspot" style="left:${s[0]}%;top:${s[1]}%" aria-label="Lahan bekas terbakar, ketuk untuk menanam">🪵</button>`).join('')}</div><div class="g-fb show ok">Ketuk setiap lahan bekas terbakar untuk menanam bibit pohon asli hutan.</div>`;
+    $$('.bspot',el).forEach(b=>b.onclick=()=>{ b.disabled=true; b.classList.add('planted'); b.innerHTML='<span class="grow">🌱</span>'; setTimeout(()=>b.innerHTML='<span class="grow">🌳</span>',450); planted++; good(); sparkleAt(b,8); $('#cnt').textContent=`🌳 ${planted}/${spots.length}`; if(planted===spots.length) setTimeout(()=>done(mistakes),900); }); }); };
+
+/* =========================================================
+   COLLECTION
+   ========================================================= */
+let collTab='badge';
+function renderCollect(){ const el=$('#collect');
+  el.innerHTML=`<div class="map-head"><div><h2 style="color:var(--deep)">🎒 Koleksi Penjelajah</h2><p>Badge, kartu galeri flora-fauna, dan pencapaianmu tersimpan otomatis di perangkat ini.</p></div></div>
+  <div class="stats" style="justify-content:flex-start"><div class="stat"><b>${S.points}</b>Eco Points</div><div class="stat"><b>${S.badges.length}/${BADGE_ORDER.length}</b>Badge</div><div class="stat"><b>${REGIONS.filter(r=>S.visited[r.id]).length*3}/${REGIONS.length*3}</b>Kartu galeri</div><div class="stat"><b>${S.ach.length}/${ACH.length}</b>Pencapaian</div></div>
+  <div class="tabs" role="tablist">${[['badge','🏅 Badge'],['gallery','📸 Galeri Flora-Fauna'],['ach','🏆 Pencapaian']].map(t=>`<button class="tab ${collTab===t[0]?'on':''}" data-t="${t[0]}" role="tab">${t[1]}</button>`).join('')}</div><div id="collBody"></div>
+  <div class="next-row" style="justify-content:space-between"><button class="btn btn-ghost" id="reset">♻️ Mulai ulang dari awal</button><button class="btn btn-green" id="toMap">🗺️ Ke Peta</button></div>`;
+  $$('.tab',el).forEach(b=>b.onclick=()=>{collTab=b.dataset.t;renderCollect();});
+  const body=$('#collBody');
+  if(collTab==='badge') body.innerHTML=`<div class="grid-b">${BADGE_ORDER.map(id=>{ const b=BADGES[id], has=S.badges.includes(id); return `<div class="bcard ${has?'':'lock'}"><div class="bi">${b.ic}</div><h4>${b.n}</h4><p>${has?b.d:'🔒 '+b.d}</p></div>`; }).join('')}</div>`;
+  if(collTab==='gallery') body.innerHTML=REGIONS.map(r=>`<h3 style="margin:14px 0 8px;font-size:1.4rem"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${r.color};border:2px solid var(--ink)"></span> ${r.name}</h3><div class="gallery">${r.species.map(s=>speciesCard(s,!S.visited[r.id])).join('')}</div>`).join('');
+  if(collTab==='ach') body.innerHTML=`<div class="grid-b">${ACH.map(a=>{ const has=S.ach.includes(a.id); return `<div class="bcard ${has?'':'lock'}"><div class="bi">${a.ic}</div><h4>${a.n}</h4><p>${has?'✔ ':'🔒 '}${a.d}</p></div>`; }).join('')}</div>`;
+  $('#toMap').onclick=()=>show('map');
+  $('#reset').onclick=()=>{ openModal(`<div class="m-head"><h3>Mulai ulang dari awal?</h3></div><div class="m-body"><p>Semua Eco Points, badge, dan wilayah yang sudah pulih akan dihapus dari perangkat ini.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-coral" id="doReset">Ya, mulai ulang</button><button class="btn btn-ghost" data-close>Batal</button></div></div>`);
+    $('#doReset').onclick=()=>{ const snd=S.sound; S=freshState(); S.sound=snd; save(); closeModal(); show('home'); toast('♻️ Petualangan dimulai dari awal.'); }; };
+}
+
+/* =========================================================
+   AKSI BUMIKU
+   ========================================================= */
+function aksiCard(a,kol){ return `<button class="aksi ${S.aksi[a.id]?'on':''} ${kol?'kol':''}" data-id="${a.id}" aria-pressed="${!!S.aksi[a.id]}"><div class="ah"><span class="ai">${a.ic}</span><h4>${a.n}</h4><span class="check">${S.aksi[a.id]?'✔':''}</span></div><span class="atag">${a.tag}</span><ul>${a.t.map(t=>`<li>${t}</li>`).join('')}</ul><p class="why">Kenapa penting? ${a.w}</p></button>`; }
+function ring(done,total,color){ const C=2*Math.PI*52, pct=done/total; return `<svg class="ring" viewBox="0 0 130 130"><circle cx="65" cy="65" r="52" fill="#fffaf0" stroke="#e3ecd9" stroke-width="14"/><circle cx="65" cy="65" r="52" fill="none" stroke="${color}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}" transform="rotate(-90 65 65)"/><text x="65" y="64" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="30" fill="#143047">${done}/${total}</text><text x="65" y="86" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="12" fill="#3d5a70">aksi</text></svg>`; }
+function renderAksiBlock(box){
+  const di=AKSI_IND.filter(a=>S.aksi[a.id]).length, dk=AKSI_KOL.filter(a=>S.aksi[a.id]).length;
+  box.innerHTML=`<h2 style="font-size:clamp(1.8rem,4vw,2.6rem);color:var(--forest)">AKSI BUMIKU: Cegah Krisis Iklim!</h2>
+   <div class="why-box"><div style="width:90px;flex:none">${mascot()}</div><div><p><b>Kenapa terjadi krisis iklim?</b> Bumi memanas karena terlalu banyak gas rumah kaca di udara, misalnya dari membakar bensin, solar, dan batu bara, serta dari hutan dan gambut yang ditebang atau dibakar.</p>
+   <p style="margin-top:6px">Anak-anak bisa membantu dengan tiga cara: <span class="atag">Kurangi emisi</span> mengurangi penyebabnya, <span class="atag">Jaga alam</span> melindungi hutan, laut, dan satwa yang menyimpan karbon, serta <span class="atag">Siap hadapi dampak</span> bersiap menghadapi kemarau dan banjir.</p></div></div>
+   <div class="aksi-sec"><div class="aksi-top">${ring(di,AKSI_IND.length,'#22a45d')}<div><h3 class="sec-t">🙋 Aksi Nyata Individu</h3><p style="font-weight:700;max-width:60ch">Hal yang bisa kamu lakukan sendiri setiap hari. Centang aksi yang sudah kamu lakukan minggu ini. Selesaikan semuanya untuk badge <b>${BADGES.action.n}</b> ${BADGES.action.ic}.</p></div></div>
+   <div class="aksi-list">${AKSI_IND.map(a=>aksiCard(a,false)).join('')}</div></div>
+   <div class="aksi-sec kolsec"><div class="aksi-top">${ring(dk,AKSI_KOL.length,'#16b3a6')}<div><h3 class="sec-t">🤝 Aksi Kolaborasi &amp; Kerja Sama</h3><p style="font-weight:700;max-width:60ch">Aksi yang lebih kuat kalau dilakukan bersama teman, guru, keluarga, atau warga sekitar. Selesaikan semuanya untuk badge <b>${BADGES.team.n}</b> ${BADGES.team.ic}.</p></div></div>
+   <div class="aksi-list">${AKSI_KOL.map(a=>aksiCard(a,true)).join('')}</div></div>
+   ${di===AKSI_IND.length&&dk===AKSI_KOL.length?`<div class="reward"><div class="badge-big">🌍</div><div><p style="font-family:var(--display);font-size:1.6rem;font-weight:800">Kamu Pahlawan Iklim Sejati!</p><p style="font-weight:700">Terus lakukan aksi sendiri setiap hari, dan ajak lebih banyak orang untuk beraksi bersama.</p></div></div>`:''}`;
+  $$('.aksi',box).forEach(b=>b.onclick=()=>{ const id=b.dataset.id, kol=id.startsWith('k_'); const was=!!S.aksi[id]; if(was) delete S.aksi[id]; else S.aksi[id]=true; save();
+    if(!was){ good(); sparkleAt(b,10); if(!S['aksiPts_'+id]){ S['aksiPts_'+id]=1; addPoints(kol?10:5,kol?'Aksi bersama untuk bumi':'Aksi nyata untuk bumi',b);} }
+    if(AKSI_IND.every(a=>S.aksi[a.id]) && giveBadge('action')){ win(); sparkle(innerWidth/2,innerHeight/2,30); }
+    if(AKSI_KOL.every(a=>S.aksi[a.id]) && giveBadge('team')){ win(); sparkle(innerWidth/2,innerHeight/2,30); }
+    checkAch(); renderAksiBlock(box); });
+}
+function renderAksi(){ $('#aksiPage').innerHTML='<div class="panel" id="aksiBox"></div>'; renderAksiBlock($('#aksiBox')); }
+
+/* =========================================================
+   FINAL: NUSANTARA LESTARI
+   ========================================================= */
+function renderFinal(){ const c=completedCount(); const all=c===REGIONS.length;
+  const parade=REGIONS.flatMap(r=>r.species.filter(s=>s.s!=='ECO')).map((s,i)=>`<span style="animation-delay:${i*.15}s" title="${s.n}">${SVGIC[s.k]||EMO[s.k]}</span>`).join('');
+  $('#finalPage').innerHTML=`<div class="final-hero"><h2>NUSANTARA LESTARI</h2>
+   <div class="panel" style="max-width:820px;font-size:1.12rem;font-weight:700">${all?'Hebat, Penjelajah! Kamu telah mengenali berbagai ekosistem Indonesia dan membantu menjaga rumah flora dan fauna. Namun, petualangan menjaga bumi tidak berhenti di sini!':`Kamu sudah memulihkan <b>${c} dari ${REGIONS.length}</b> wilayah. Wilayah yang masih abu-abu di peta menunggu bantuanmu. Setelah kedelapannya pulih, seluruh fauna Nusantara akan berkumpul di sini!`}</div></div>
+  <div class="map-frame" style="margin-top:16px"><div class="map-scroll">${buildMap('final')}</div></div>
+  <div class="parade" style="margin-top:14px">${all?parade:REGIONS.filter(r=>S.completed[r.id]).flatMap(r=>r.species.filter(s=>s.s!=='ECO')).map(s=>`<span title="${s.n}">${SVGIC[s.k]||EMO[s.k]}</span>`).join('')||'<span>🌱</span>'}</div>
+  <div class="stats" style="margin-top:14px"><div class="stat"><b>${S.points}</b>Total Eco Points</div><div class="stat"><b>${c}/${REGIONS.length}</b>Wilayah pulih</div><div class="stat"><b>${S.badges.length}</b>Badge</div></div>
+  <div class="grid-b" style="margin-top:14px">${S.badges.map(id=>`<div class="bcard"><div class="bi">${BADGES[id].ic}</div><h4>${BADGES[id].n}</h4></div>`).join('')||'<p style="font-weight:800">Belum ada badge. Selesaikan tantangan pertamamu!</p>'}</div>
+  <div class="panel" id="finalAksi" style="margin-top:22px"></div>
+  <div class="next-row" style="justify-content:center;margin-top:22px"><button class="btn btn-green btn-big" id="fAgain">🧭 JELAJAHI LAGI</button><button class="btn btn-turq btn-big" id="fColl">🎒 LIHAT KOLEKSI</button><button class="btn btn-go btn-big" id="fAksi">✅ AKSI NYATA UNTUK BUMI</button></div>`;
+  $('#fAgain').onclick=()=>show('map'); $('#fColl').onclick=()=>{collTab='badge';show('collect');}; $('#fAksi').onclick=()=>show('aksi'); renderAksiBlock($('#finalAksi'));
+  if(all) setTimeout(()=>sparkle(innerWidth/2,innerHeight/3,30),300); }
+
+/* =========================================================
+   INIT
+   ========================================================= */
+(function init(){
+  const lv=$('#leaves'); ['🍃','🌿','🍂','🌸','🍃'].forEach((l,i)=>{ const s=document.createElement('span'); s.className='leafall'; s.textContent=l; s.style.left=(10+i*19)+'%'; s.style.animationDuration=(12+i*3)+'s'; s.style.animationDelay=(-i*4)+'s'; lv.appendChild(s); });
+  $('#hudHome').innerHTML=mascot()+'BOOMIKOO';
+  $('#hudHome').onclick=()=>show('home');
+  $('#btnStart').onclick=()=>show('map'); $('#btnMeet').onclick=meetBoomikoo;
+  $$('.nav-b[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
+  $('#soundBtn').onclick=()=>{ S.sound=!S.sound; save(); updateHUD(); if(S.sound) good(); };
+  renderHome(); updateHUD();
+})();
+</script>
+</body>
+</html>
